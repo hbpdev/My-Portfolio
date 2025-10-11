@@ -778,7 +778,7 @@ function App() {
         <p className="text-sm font-semibold">Designed with ❤️ and built with 💻 and ☕ by Harrison.</p>
         <button
           className="btn-github"
-          onClick={() => window.open('https://github.com/hbpdev?tab=projects', '_blank')}
+          onClick={() => window.open('https://github.com/hbpdev/My-Portfolio', '_blank')}
           aria-label="View source code on GitHub"
         >
           <svg
