@@ -659,13 +659,13 @@ function App() {
                   year: 2025,
                 },
                 {
-                  title: "Placeholder",
-                  image: "https://via.placeholder.com/300x200",
-                  github: "",
-                  summary: "PLACEHOLDER",
-                  tech: ["Code", "Nothing", "Here"],
-                  demo: "",
-                  year: 2025,
+                  title: "Case Clarity (Dissertation)",
+                  image: "/images/case-clarity.png", 
+                  github: "https://github.com/hbpdev/case-clarity",
+                  summary: "Final Year Dissertation Project. AI model trained to demo forensic cases to assist with forensic investigaitons and analysis.",
+                  tech: ["React", "Vite", "Tailwind", "LLM"],
+                  demo: "/case-clarity/",
+                  year: 2026,
                 },
               ].map((project) => (
                 <article
