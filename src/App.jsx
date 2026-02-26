@@ -1,10 +1,11 @@
-import { useEffect, useState} from "react";
-import { Moon, Sun } from "lucide-react";
+import { useEffect, useState, useRef} from "react";
+import { Moon, Sun, Menu, X } from "lucide-react";
 
 function App() {
   const [theme, setTheme] = useState("light");
   const [time, setTime] = useState(new Date());
-
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const mobileNavRef = useRef(null);
   
   const getTimeOfDayDotColor = () => {
     const hours = time.getHours();
@@ -19,16 +20,33 @@ function App() {
       setTime(new Date());
     }, 1000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onMouseDown);
+    };
   }, [theme]);
 
   const formatTime = (date) => {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
+  const onKeyDown = (e) => {
+    if (e.key === "Escape") setMobileNavOpen(false);
+  };
+
+  const onMouseDown = (e) => {
+    if (!mobileNavRef.current) return;
+    if (mobileNavOpen && !mobileNavRef.current.contains(e.target)) {
+      setMobileNavOpen(false);
+    }
+  };
+
+  window.addEventListener("keydown", onKeyDown);
+  document.addEventListener("mousedown", onMouseDown);
 
   return (
     <div className="min-h-screen bg-[#efeee8] dark:bg-[#121212] text-black dark:text-white font-jetbrains transition-colors">
-      <header className="sticky top-0 z-50 w-full px-6 py-4 flex justify-between items-center">
+      <header className="sticky top-0 z-50 w-full px-4 md:px-6 py-4 flex justify-between items-center backdrop-blur bg-[#efeee8]/80 dark:bg-[#121212]/80">
         <div className="flex flex-col relative">
         <h1 className="text-3xl font-bold flex items-center gap-2 relative group cursor-pointer" onClick={() => window.location.reload()}>
           <span className="absolute left-[-1.5rem] text-[#16a085] opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-4xl leading-[40px] group-hover:drop-shadow-[0_0_6px_#16a085]">
@@ -64,42 +82,70 @@ function App() {
             <span>{formatTime(time)}</span>
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <nav className="flex gap-4 text-md font-large">
+        <div className="flex items-center gap-2 md:gap-4">
+          <nav className="hidden md:flex gap-4 text-md font-large">
             {["About", "Skills", "Projects", "Contact Me"].map((item) => (
-              <a key={item}
+              <a
+                key={item}
                 href={`#${item.toLowerCase().replace(/\s/g, "")}`}
                 className="relative px-1 pb-1 text-gray-800 dark:text-gray-200 group"
               >
                 {item}
-                <span
-                  className="absolute bottom-0 left-0 h-0.5 w-full origin-center scale-x-0 rounded-full bg-gray-500 transition-transform duration-300 ease-out group-hover:scale-x-100"
-                ></span>
+                <span className="absolute bottom-0 left-0 h-0.5 w-full origin-center scale-x-0 rounded-full bg-gray-500 transition-transform duration-300 ease-out group-hover:scale-x-100" />
               </a>
             ))}
           </nav>
-          <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="ml-4 p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-black dark:text-white"
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-black dark:text-white"
+            aria-label="Toggle theme"
           >
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
+          <button
+            className="md:hidden p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-black dark:text-white"
+            onClick={() => setMobileNavOpen((v) => !v)}
+            aria-label="Open menu"
+            aria-expanded={mobileNavOpen}
+          >
+            {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+          {mobileNavOpen && (
+            <div
+              ref={mobileNavRef}
+              className="absolute right-4 top-[72px] md:hidden w-[min(90vw,340px)] rounded-2xl bg-white/90 dark:bg-black/80 backdrop-blur ring-1 ring-gray-200 dark:ring-gray-700 shadow-xl p-3"
+            >
+              <div className="flex flex-col">
+                {["About", "Skills", "Projects", "Contact Me"].map((item) => (
+                  <a
+                    key={item}
+                    href={`#${item.toLowerCase().replace(/\s/g, "")}`}
+                    className="px-3 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-900 transition"
+                    onClick={() => setMobileNavOpen(false)}
+                  >
+                    {item}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </header>
 
-      <main className="snap-y snap-mandatory h-screen overflow-y-scroll">
+      <main className="h-[100dvh] overflow-y-auto md:snap-y md:snap-mandatory">
         
-        <section className="flex flex-col justify-center items-center h-screen px-6 snap-start animate-fadeIn transform -translate-y-16">
+        <section className="flex flex-col items-center justify-center min-h-[85dvh] md:min-h-screen px-6 md:snap-start animate-fadeIn transform md:-translate-y-16">
           <div className="relative flex flex-col items-center justify-center"> 
-            <h2 className="text-6xl font-jetbrains text-gray-800 dark:text-gray-300 border-r-4 border-orange-400 whitespace-nowrap overflow-hidden animate-typing">
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-jetbrains text-gray-800 dark:text-gray-300 border-r-4 border-orange-400 whitespace-nowrap overflow-hidden animate-typing">
               Harrison 
             </h2>
             <p className="text-xl mt-4 text-gray-700 dark:text-gray-300">Full-Stack Developer and Digital Forensic Analyst</p>
           </div>
-          <div class="down-arrow"></div>
+          <div className="down-arrow"></div>
         </section>
 
         {/* About */}
-        <section id="about" className="relative min-h-screen flex flex-col justify-center items-center px-6 snap-start animate-fadeIn">
+        <section id="about" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center md:snap-start animate-fadeIn">
           <h2 className="text-4xl font-bold mb-4 text-left w-full">About Me</h2>
           <p className="text-gray-700 dark:text-gray-300 text-lg text-left w-full">a bit about myself</p>
 
@@ -236,7 +282,7 @@ function App() {
         </section>
 
         {/* Skills */}
-        <section id="skills" className="relative h-screen flex flex-col justify-center items-center px-6 snap-start animate-fadeIn">
+        <section id="skills" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center md:snap-start animate-fadeIn">
           <h2 className="text-4xl font-bold mb-4 text-right w-full">Skills</h2>
           <div className="mt-10 grid grid-cols-6 justify-items-center gap-8 max-lg:grid-cols-4 max-md:grid-cols-3 max-md:gap-6 max-sm:grid-cols-2 xl:px-10">
             {/* JavaScript */}
@@ -630,7 +676,7 @@ function App() {
         </section>
 
         {/* Projects */}
-        <section id="projects" className="relative min-h-screen flex flex-col justify-center items-center px-6 snap-start animate-fadeIn">
+        <section id="projects" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center md:snap-start animate-fadeIn">
           <h2 className="text-4xl font-bold mb-4">Projects</h2>
 
           {/* Divider */}
@@ -727,7 +773,7 @@ function App() {
         </section>
 
         {/* Contact */}
-        <section id="contact" className="h-screen flex flex-col justify-center items-center px-6 snap-start animate-fadeIn">
+        <section id="contact" className="min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center md:snap-start animate-fadeIn">
           <h2 className="text-4xl font-bold mb-4">Contact Me</h2>
 
           {/* Divider */}
@@ -746,7 +792,7 @@ function App() {
                 <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M4 4h16v16H4V4zm8 7L4 6v12h16V6l-8 5z" />
                 </svg>
-                <a href="harryphipps82@gmail.com" className="hover:underline">Gmail</a>
+                <a href="mailto:harryphipps82@gmail.com" className="hover:underline">Gmail</a>
               </li>
 
               {/* LinkedIn */}
