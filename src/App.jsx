@@ -132,9 +132,9 @@ function App() {
         </div>
       </header>
 
-      <main className="h-[100dvh] overflow-y-auto md:snap-y md:snap-mandatory">
+      <main className="min-h-screen overflow-y-auto">
         
-        <section className="flex flex-col items-center justify-center min-h-[85dvh] md:min-h-screen px-6 md:snap-start animate-fadeIn transform md:-translate-y-16">
+        <section className="flex flex-col items-center justify-center min-h-[85dvh] md:min-h-screen px-6 animate-fadeIn transform md:-translate-y-16">
           <div className="relative flex flex-col items-center justify-center"> 
             <h2 className="text-4xl sm:text-5xl md:text-6xl font-jetbrains text-gray-800 dark:text-gray-300 border-r-4 border-orange-400 whitespace-nowrap overflow-hidden animate-typing">
               Harrison 
@@ -145,7 +145,7 @@ function App() {
         </section>
 
         {/* About */}
-        <section id="about" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center md:snap-start animate-fadeIn">
+        <section id="about" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center animate-fadeIn">
           <h2 className="text-4xl font-bold mb-4 text-left w-full">About Me</h2>
           <p className="text-gray-700 dark:text-gray-300 text-lg text-left w-full">a bit about myself</p>
 
@@ -194,7 +194,7 @@ function App() {
                   Developing a forensic-grade browser extension for capturing and analyzing live web activity with minimal footprint. The tool focuses on real-time metadata capture, encrypted logging, and exportable evidence bundles.
                 </p>
                 <a
-                  href="https://github.com/hbpdev/dissertation"
+                  href="https://github.com/hbpdev/My-Portfolio"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center px-3 py-1.5 text-sm font-medium bg-black text-white rounded-md hover:bg-gray-800"
@@ -282,7 +282,7 @@ function App() {
         </section>
 
         {/* Skills */}
-        <section id="skills" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center md:snap-start animate-fadeIn">
+        <section id="skills" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center animate-fadeIn">
           <h2 className="text-4xl font-bold mb-4 text-right w-full">Skills</h2>
           <div className="mt-10 grid grid-cols-6 justify-items-center gap-8 max-lg:grid-cols-4 max-md:grid-cols-3 max-md:gap-6 max-sm:grid-cols-2 xl:px-10">
             {/* JavaScript */}
@@ -676,7 +676,7 @@ function App() {
         </section>
 
         {/* Projects */}
-        <section id="projects" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center md:snap-start animate-fadeIn">
+        <section id="projects" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center animate-fadeIn">
           <h2 className="text-4xl font-bold mb-4">Projects</h2>
 
           {/* Divider */}
@@ -684,13 +684,26 @@ function App() {
 
           {/* Card Stack Layout */}
           <div className="w-full max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[
+            {(() => {
+              const featured = {
+                title: "The Machine Investigator (Dissertation)",
+                image: "/images/machineinvestigator.png", 
+                github: "https://github.com/hbpdev/My-Portfolio",
+                summary:
+                  "Final Year Dissertation Project. AI model trained to demo forensic cases to assist with forensic investigations and analysis.",
+                tech: ["React", "Vite", "Tailwind", "LLM"],
+                demo: `${import.meta.env.BASE_URL}case-clarity/#/`,
+                year: 2026,
+                badge: "Featured",
+              };
+
+              const projects = [
                 {
                   title: "BestiaryBot",
                   image: "/images/bestiarybot.png",
                   github: "https://github.com/hbpdev/BestiaryBot",
-                  summary: "A Role Assignemnt Bot that uses Hypixel API to look up users Skyblock Profiles. Offline caching, status locations, and bestiary guides and more.",
+                  summary:
+                    "A Role Assignment Bot that uses Hypixel API to look up Skyblock profiles. Offline caching, status locations, and bestiary guides and more.",
                   tech: ["Next.js", "Hypixel API", "Discord.js"],
                   demo: "",
                   year: 2024,
@@ -699,81 +712,175 @@ function App() {
                   title: "Ripple",
                   image: "/images/ripple.png",
                   github: "https://github.com/hbpdev/ripple",
-                  summary: "**WIP** Positivity app focused on daily good deeds. You get assigned a random good deed once every day and can share it with others.",
+                  summary:
+                    "**WIP** Positivity app focused on daily good deeds. You get assigned a random good deed once every day and can share it with others.",
                   tech: ["X-Code", "Java", "Tailwind"],
                   demo: "",
                   year: 2025,
                 },
                 {
-                  title: "Case Clarity (Dissertation)",
-                  image: "/images/case-clarity.png", 
-                  github: "https://github.com/hbpdev/case-clarity",
-                  summary: "Final Year Dissertation Project. AI model trained to demo forensic cases to assist with forensic investigaitons and analysis.",
-                  tech: ["React", "Vite", "Tailwind", "LLM"],
-                  demo: "/case-clarity/",
+                  title: "Future Project",
+                  image: "",
+                  github: "https://github.com/hbpdev/",
+                  summary:
+                    "Future Projects Pending...",
+                  tech: ["Code", "API", "Development"],
+                  demo: "",
                   year: 2026,
                 },
-              ].map((project) => (
-                <article
-                  key={project.title}
-                  className="group relative overflow-hidden rounded-2xl bg-white/70 dark:bg-gray-900/60 backdrop-blur ring-1 ring-gray-200 dark:ring-gray-700 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl"
-                  style={{ perspective: 1000 }}
-                >
-                  <div className="relative h-48">
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-70" />
-                    <span className="absolute left-3 bottom-3 text-white text-sm px-2 py-1 rounded-md bg-black/40 ring-1 ring-white/20">
-                      {project.title}
-                    </span>
-                  </div>
+              ];
 
-                  <div className="p-5">
-                    <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-3">{project.summary}</p>
-                    <ul className="mt-3 flex flex-wrap gap-2">
-                      {project.tech.map((t) => (
-                        <li
-                          key={t}
-                          className="text-xs px-2 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
-                        >
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
+              return (
+                <div className="space-y-10">
+                  {/* Featured */}
+                  <article className="group relative overflow-hidden rounded-3xl bg-white/70 dark:bg-gray-900/60 backdrop-blur ring-1 ring-gray-200 dark:ring-gray-700 shadow-lg">
+                    <div className="grid grid-cols-1 lg:grid-cols-2">
+                      <div className="relative min-h-[260px] lg:min-h-[360px]">
+                        <img
+                          src={featured.image}
+                          alt={featured.title}
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-tr from-black/60 via-black/20 to-transparent" />
 
-                    <div className="mt-5 flex items-center gap-3">
-                      {project.demo && (
-                        <a
-                          className="px-3 py-1.5 text-sm rounded-md bg-black text-white hover:bg-gray-800"
-                          href={project.demo}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Live
-                        </a>
-                      )}
-                      <a
-                        className="px-3 py-1.5 text-sm rounded-md ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Code
-                      </a>
-                      <span className="ml-auto text-xs text-gray-500">{project.year}</span>
+                        <div className="absolute left-5 top-5 flex items-center gap-2">
+                          <span className="text-xs px-3 py-1 rounded-full bg-white/15 text-white ring-1 ring-white/20 backdrop-blur">
+                            {featured.badge}
+                          </span>
+                          <span className="text-xs px-3 py-1 rounded-full bg-black/30 text-white ring-1 ring-white/20 backdrop-blur">
+                            {featured.year}
+                          </span>
+                        </div>
+
+                        <span className="absolute left-5 bottom-5 text-white text-lg font-semibold drop-shadow">
+                          {featured.title}
+                        </span>
+                      </div>
+
+                      <div className="p-6 lg:p-8 flex flex-col justify-between">
+                        <div>
+                          <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">
+                            {featured.title}
+                          </h3>
+                          <p className="mt-3 text-sm lg:text-base text-gray-700 dark:text-gray-300">
+                            {featured.summary}
+                          </p>
+
+                          <ul className="mt-5 flex flex-wrap gap-2">
+                            {featured.tech.map((t) => (
+                              <li
+                                key={t}
+                                className="text-xs px-2 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
+                              >
+                                {t}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="mt-6 flex flex-wrap items-center gap-3">
+                          {featured.demo && (
+                            <a
+                              className="px-4 py-2 text-sm rounded-xl bg-black text-white hover:bg-gray-800"
+                              href={featured.demo}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Live Demo
+                            </a>
+                          )}
+                          {featured.github && (
+                            <a
+                              className="px-4 py-2 text-sm rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+                              href={featured.github}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              View Code
+                            </a>
+                          )}
+                        </div>
+                      </div>
                     </div>
+                  </article>
+
+                  {/* More Projects */}
+                  <div className="flex items-end justify-between">
+                    <h3 className="text-xl font-bold">More Projects</h3>
                   </div>
-                </article>
-              ))}
-            </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {projects.map((project) => (
+                      <article
+                        key={project.title}
+                        className="group relative overflow-hidden rounded-2xl bg-white/70 dark:bg-gray-900/60 backdrop-blur ring-1 ring-gray-200 dark:ring-gray-700 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl"
+                        style={{ perspective: 1000 }}
+                      >
+                        <div className="relative h-48">
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-70" />
+                          <span className="absolute left-3 bottom-3 text-white text-sm px-2 py-1 rounded-md bg-black/40 ring-1 ring-white/20">
+                            {project.title}
+                          </span>
+                        </div>
+
+                        <div className="p-5">
+                          <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-3">
+                            {project.summary}
+                          </p>
+
+                          <ul className="mt-3 flex flex-wrap gap-2">
+                            {project.tech.map((t) => (
+                              <li
+                                key={t}
+                                className="text-xs px-2 py-1 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
+                              >
+                                {t}
+                              </li>
+                            ))}
+                          </ul>
+
+                          <div className="mt-5 flex items-center gap-3">
+                            {project.demo && (
+                              <a
+                                className="px-3 py-1.5 text-sm rounded-md bg-black text-white hover:bg-gray-800"
+                                href={project.demo}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Live
+                              </a>
+                            )}
+
+                            {project.github && (
+                              <a
+                                className="px-3 py-1.5 text-sm rounded-md ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+                                href={project.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Code
+                              </a>
+                            )}
+
+                            <span className="ml-auto text-xs text-gray-500">{project.year}</span>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </section>
 
         {/* Contact */}
-        <section id="contact" className="min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center md:snap-start animate-fadeIn">
+        <section id="contact" className="min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center animate-fadeIn">
           <h2 className="text-4xl font-bold mb-4">Contact Me</h2>
 
           {/* Divider */}
