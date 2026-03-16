@@ -1,17 +1,20 @@
-import { useEffect, useState, useRef} from "react";
+import { useEffect, useState, useRef } from "react";
 import { Moon, Sun, Menu, X } from "lucide-react";
+import MachineInvestigator from "./pages/MachineInvestigator.jsx";
 
 function App() {
+  const [route, setRoute] = useState(window.location.hash || "#/");
   const [theme, setTheme] = useState("light");
   const [time, setTime] = useState(new Date());
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileNavRef = useRef(null);
-  
-  const getTimeOfDayDotColor = () => {
-    const hours = time.getHours();
-    
-    return hours >= 5 && hours < 18 ? "bg-yellow-400" : "bg-gray-400"; 
-  };
+
+  useEffect(() => {
+    const onHashChange = () => setRoute(window.location.hash || "#/");
+    window.addEventListener("hashchange", onHashChange);
+
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -22,14 +25,13 @@ function App() {
 
     return () => {
       clearInterval(interval);
-      window.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("mousedown", onMouseDown);
     };
   }, [theme]);
 
   const formatTime = (date) => {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
+
   const onKeyDown = (e) => {
     if (e.key === "Escape") setMobileNavOpen(false);
   };
@@ -41,14 +43,24 @@ function App() {
     }
   };
 
-  window.addEventListener("keydown", onKeyDown);
-  document.addEventListener("mousedown", onMouseDown);
+  useEffect(() => {
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onMouseDown);
 
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onMouseDown);
+    };
+  }, [mobileNavOpen]);
+
+  if (route === "#/machine-investigator") {
+    return <MachineInvestigator />;
+  }
   return (
     <div className="min-h-screen bg-[#efeee8] dark:bg-[#121212] text-black dark:text-white font-jetbrains transition-colors">
       <header className="sticky top-0 z-50 w-full px-4 md:px-6 py-4 flex justify-between items-center backdrop-blur bg-[#efeee8]/80 dark:bg-[#121212]/80">
         <div className="flex flex-col relative">
-        <h1 className="text-3xl font-bold flex items-center gap-2 relative group cursor-pointer" onClick={() => window.location.reload()}>
+        <h1 className="text-3xl flex items-center gap-2 relative group cursor-pointer" onClick={() => window.location.reload()}>
           <span className="absolute left-[-1.5rem] text-[#16a085] opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-4xl leading-[40px] group-hover:drop-shadow-[0_0_6px_#16a085]">
             [
           </span>
@@ -146,7 +158,7 @@ function App() {
 
         {/* About */}
         <section id="about" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center animate-fadeIn">
-          <h2 className="text-4xl font-bold mb-4 text-left w-full">About Me</h2>
+          <h2 className="text-4xl mb-4 text-left w-full">About Me</h2>
           <p className="text-gray-700 dark:text-gray-300 text-lg text-left w-full">a bit about myself</p>
 
           {/* Divider */}
@@ -169,7 +181,7 @@ function App() {
             <div className="flex flex-col h-full p-6 rounded-2xl shadow-md ring-1 ring-gray-200 dark:ring-gray-700 bg-white/40 dark:bg-black/50 backdrop-blur-md space-y-6">
               {/* Heading and Status Badge */}
               <div className="flex items-center justify-between">
-                <h3 className="text-2xl font-bold">Degree</h3>
+                <h3 className="text-2xl">Degree</h3>
                 <span className="text-xs px-2 py-1 rounded-full font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-600 dark:text-white">
                   In Progress
                 </span>
@@ -222,7 +234,7 @@ function App() {
             {/* SECONDARY EDUCATION */}
             <div className="flex flex-col h-full p-6 rounded-2xl shadow-md ring-1 ring-gray-200 dark:ring-gray-700 bg-white/40 backdrop-blur-md dark:bg-black/70">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-bold">Secondary Education</h3>
+                <h3 className="text-xl">Secondary Education</h3>
                 <span className="text-xs px-2 py-1 rounded-full font-medium bg-green-100 text-green-800 dark:bg-green-700 dark:text-white">Completed</span>
               </div>
 
@@ -248,7 +260,7 @@ function App() {
             {/* Other Qualifications */}
             <div className="flex flex-col h-full p-6 rounded-2xl shadow-md ring-1 ring-gray-200 dark:ring-gray-700 bg-white/40 backdrop-blur-md dark:bg-black/70">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-bold">Other Qualifications</h3>
+                <h3 className="text-xl">Other Qualifications</h3>
                 <span className="text-xs px-2 py-1 rounded-full font-medium bg-green-100 text-green-800 dark:bg-green-700 dark:text-white">Completed</span>
               </div>
 
@@ -283,7 +295,7 @@ function App() {
 
         {/* Skills */}
         <section id="skills" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center animate-fadeIn">
-          <h2 className="text-4xl font-bold mb-4 text-right w-full">Skills</h2>
+          <h2 className="text-4xl mb-4 text-right w-full">Skills</h2>
           <div className="mt-10 grid grid-cols-6 justify-items-center gap-8 max-lg:grid-cols-4 max-md:grid-cols-3 max-md:gap-6 max-sm:grid-cols-2 xl:px-10">
             {/* JavaScript */}
             <div className="relative aspect-square w-full min-w-[9.5rem] max-w-[12rem] rounded-3xl border-2 border-opacity-5 border-gray-300 bg-white/5 transition-opacity duration-1000 opacity-100">
@@ -304,7 +316,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   JavaScript
                 </h3>
               </div>
@@ -328,7 +340,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   TypeScript
                 </h3>
               </div>
@@ -352,7 +364,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   NodeJS
                 </h3>
               </div>
@@ -376,7 +388,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   Java
                 </h3>
               </div>
@@ -400,7 +412,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   React
                 </h3>
               </div>
@@ -424,7 +436,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   C#
                 </h3>
               </div>
@@ -448,7 +460,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   TailwindCSS
                 </h3>
               </div>
@@ -472,7 +484,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   Python
                 </h3>
               </div>
@@ -496,7 +508,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   MongoDB
                 </h3>
               </div>
@@ -520,7 +532,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   PostgreSQL
                 </h3>
               </div>
@@ -544,7 +556,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   Git
                 </h3>
               </div>
@@ -568,7 +580,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   Docker
                 </h3>
               </div>
@@ -592,7 +604,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/discordjs/discordjs-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   Discord.js
                 </h3>
               </div>
@@ -616,7 +628,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   SQL
                 </h3>
               </div>
@@ -640,7 +652,7 @@ function App() {
                   style={{ color: "transparent" }}
                   src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg"
                 />
-                <h3 className="mt-4 text-center text-2xl font-bold max-xl:text-xl max-md:text-lg">
+                <h3 className="mt-4 text-center text-2xl max-xl:text-xl max-md:text-lg">
                   C++
                 </h3>
               </div>
@@ -677,7 +689,7 @@ function App() {
 
         {/* Projects */}
         <section id="projects" className="relative min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center animate-fadeIn">
-          <h2 className="text-4xl font-bold mb-4">Projects</h2>
+          <h2 className="text-4xl mb-4">Projects</h2>
 
           {/* Divider */}
           <div className="my-4 w-full border-t border-gray-300 dark:border-gray-600"></div>
@@ -692,7 +704,7 @@ function App() {
                 summary:
                   "Final Year Dissertation Project. AI model trained to demo forensic cases to assist with forensic investigations and analysis.",
                 tech: ["React", "Vite", "Tailwind", "LLM"],
-                demo: `${import.meta.env.BASE_URL}case-clarity/#/`,
+                demo: "#/machine-investigator",
                 year: 2026,
                 badge: "Featured",
               };
@@ -759,7 +771,7 @@ function App() {
 
                       <div className="p-6 lg:p-8 flex flex-col justify-between">
                         <div>
-                          <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">
+                          <h3 className="text-2xl lg:text-3xl text-gray-900 dark:text-white">
                             {featured.title}
                           </h3>
                           <p className="mt-3 text-sm lg:text-base text-gray-700 dark:text-gray-300">
@@ -783,8 +795,6 @@ function App() {
                             <a
                               className="px-4 py-2 text-sm rounded-xl bg-black text-white hover:bg-gray-800"
                               href={featured.demo}
-                              target="_blank"
-                              rel="noopener noreferrer"
                             >
                               Live Demo
                             </a>
@@ -806,7 +816,7 @@ function App() {
 
                   {/* More Projects */}
                   <div className="flex items-end justify-between">
-                    <h3 className="text-xl font-bold">More Projects</h3>
+                    <h3 className="text-xl">More Projects</h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -881,7 +891,7 @@ function App() {
 
         {/* Contact */}
         <section id="contact" className="min-h-[85dvh] md:min-h-screen flex flex-col items-center px-6 py-20 md:py-0 md:justify-center animate-fadeIn">
-          <h2 className="text-4xl font-bold mb-4">Contact Me</h2>
+          <h2 className="text-4xl mb-4">Contact Me</h2>
 
           {/* Divider */}
           <div className="my-4 w-full border-t border-gray-300 dark:border-gray-600"></div>
@@ -889,7 +899,7 @@ function App() {
 
           <div className="w-full max-w-md bg-white/70 dark:bg-black/50 backdrop-blur-md rounded-2xl p-6 shadow-lg ring-1 ring-gray-300 dark:ring-gray-700 transition-all hover:scale-[1.02] duration-300">
 
-            <h2 className="text-2xl font-bold text-center mb-6 text-gray-900 dark:text-white">
+            <h2 className="text-2xl text-center mb-6 text-gray-900 dark:text-white">
               Let's Connect
             </h2>
 
