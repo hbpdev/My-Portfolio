@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-const CASE_NAME = "Machine Investigator";
 const CASE_SUBTITLE = "Forensic Assessment Interface";
 const CASE_ID = "CASE-000912";
 const EVIDENCE_COUNT = 18920;
@@ -1179,7 +1178,7 @@ export default function MachineInvestigator() {
   const [input, setInput] = useState("");
   const [openAnalysisIndex, setOpenAnalysisIndex] = useState(null);
   const [selectedArtefact, setSelectedArtefact] = useState(null);
-  const caseSupportIndex = CASE_SUPPORT_INDEX;
+  const caseSupportIndex = BASE_CASE_SUPPORT_INDEX;
   const [terminalLogs, setTerminalLogs] = useState([
     `[INIT] ${CASE_ID} package mounted`,
     `[INDEX] ${EVIDENCE_COUNT} artefacts registered`,
@@ -1232,7 +1231,7 @@ export default function MachineInvestigator() {
         text: result.text,
         process: steps,
       };
-      setCaseSupportIndex(BASE_CASE_SUPPORT_INDEX);
+      
       newLogs = [
         ...newLogs,
         "[MODEL] session_context_loaded",
@@ -1248,7 +1247,7 @@ export default function MachineInvestigator() {
           process: steps,
         },
       };
-      setCaseSupportIndex(caseSupportIndex);
+      
       newLogs = [
         ...newLogs,
         "[MODEL] constrained_case_reasoning_engine",
@@ -1263,7 +1262,7 @@ export default function MachineInvestigator() {
         text: result.text,
         process: steps,
       };
-      setCaseSupportIndex(caseSupportIndex);
+      
       newLogs = [
         ...newLogs,
         "[MODEL] constrained_case_reasoning_engine",
