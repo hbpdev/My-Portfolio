@@ -843,28 +843,6 @@ function AssessmentMetric({ label, value, tone = "neutral" }) {
   );
 }
 
-function ToggleBar({ title, open, onToggle, direction = "down" }) {
-  const rotation = open ? "rotate-180" : "rotate-0";
-  const label = direction === "up" ? "Expand upward" : "Expand";
-
-  return (
-    <button
-      onClick={onToggle}
-      className="flex w-full items-center justify-between rounded-xl bg-white/70 dark:bg-[#171717] px-3 py-2 text-left ring-1 ring-gray-200 dark:ring-gray-800"
-      aria-label={label}
-    >
-      <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#16a085]">
-        {title}
-      </span>
-      <span
-        className={`text-xs text-gray-600 dark:text-gray-300 transition-transform ${rotation}`}
-      >
-        ↑
-      </span>
-    </button>
-  );
-}
-
 function AssistantCaseMessage({ data, expanded, onToggle, onArtefactClick }) {
   const confidenceStyles = {
     High: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
@@ -1202,12 +1180,14 @@ export default function MachineInvestigator() {
 
         <div className="shrink-0 border-t border-gray-300 dark:border-gray-800 bg-[#efeee8]/95 dark:bg-[#121212]/95 backdrop-blur px-3 pt-2 pb-3">
           <div className="space-y-2">
-            <ToggleBar
-              title="System Log"
-              open={terminalOpen}
-              onToggle={() => setTerminalOpen((v) => !v)}
-              direction="up"
-            />
+            <div className="flex items-center justify-between px-1">
+              <button
+                onClick={() => setTerminalOpen((v) => !v)}
+                className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#16a085]"
+              >
+                {terminalOpen ? "Hide System Log" : "View System Log"}
+              </button>
+            </div>
 
             {terminalOpen && (
               <div
@@ -1221,13 +1201,6 @@ export default function MachineInvestigator() {
                 ))}
               </div>
             )}
-
-            <ToggleBar
-              title="Demo Questions"
-              open={questionsOpen}
-              onToggle={() => setQuestionsOpen((v) => !v)}
-              direction="up"
-            />
 
             {questionsOpen && (
               <div className="grid grid-cols-2 gap-2">
@@ -1244,14 +1217,29 @@ export default function MachineInvestigator() {
             )}
 
             <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSend(input)}
-                placeholder="Query case evidence..."
-                className="flex-1 rounded-xl bg-white dark:bg-[#171717] px-4 py-3 text-sm text-black dark:text-white outline-none ring-1 ring-gray-200 dark:ring-gray-800"
-              />
+              <div className="flex-1 rounded-xl bg-white dark:bg-[#171717] ring-1 ring-gray-200 dark:ring-gray-800 overflow-hidden">
+                <div className="flex items-center gap-2 px-3 pt-2 pb-1">
+                  <button
+                    onClick={() => setQuestionsOpen((v) => !v)}
+                    className="flex items-center gap-1 text-[11px] font-mono uppercase tracking-[0.12em] text-[#16a085]"
+                  >
+                    <span>Examples</span>
+                    <span className={`transition-transform ${questionsOpen ? "rotate-180" : "rotate-0"}`}>
+                      ↑
+                    </span>
+                  </button>
+                </div>
+
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSend(input)}
+                  placeholder="Query case evidence..."
+                  className="w-full bg-transparent px-4 pb-3 pt-1 text-sm text-black dark:text-white outline-none"
+                />
+              </div>
+
               <button
                 onClick={() => handleSend(input)}
                 disabled={!input.trim()}
