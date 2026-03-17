@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const CASE_NAME = "Machine Investigator";
-const CASE_SUBTITLE = "Single-Case Forensic Assessment Interface";
+const CASE_SUBTITLE = "Forensic Assessment Interface";
 const CASE_ID = "CASE-000912";
-const EVIDENCE_COUNT = 18;
+const EVIDENCE_COUNT = 18920;
 const SYSTEM_MODE = "Constrained Demo";
 const MODEL_STATE = "Loaded";
-const BASE_CASE_SUPPORT_INDEX = 82;
+const BASE_CASE_SUPPORT_INDEX = 98;
 
 const SUGGESTED_QUESTIONS = [
   "Give me an incident summary",
@@ -209,7 +209,7 @@ const RESPONSE_LIBRARY = {
   summary: {
     mode: "briefing",
     answer:
-      "CASE-000912 concerns a coordinated digital fraud operation involving unauthorised account access, timed transfer execution, and staged cash-out behaviour. From an AI assessment perspective, the case appears structured rather than opportunistic: the artefacts indicate reconnaissance, credential handling, secondary device enrolment, and repeated execution windows. The strongest evidential themes are communications coordination, compromised access preparation, and geographic correlation between suspect movement and fraud activity.",
+      "CASE-000912 concerns a coordinated digital fraud operation involving unauthorised account access, timed transfer execution, and staged cash-out behaviour. From an unbiased AI assessment perspective, the case appears structured rather than opportunistic: the artefacts indicate reconnaissance, credential handling, secondary device enrolment, and repeated execution windows. The strongest evidential themes are communications coordination, compromised access preparation, and geographic correlation between suspect movement and fraud activity.",
     assessmentConfidence: {
       level: "High",
       rationale:
@@ -650,28 +650,68 @@ function getResponse(query) {
     q.includes("incident summary") ||
     q.includes("summary") ||
     q.includes("overview") ||
-    q.includes("what happened")
+    q.includes("what happened") ||
+    q.includes("what is this case about") ||
+    q.includes("what's this case about") ||
+    q.includes("tell me about this case") ||
+    q.includes("explain this case") ||
+    q.includes("case about") ||
+    q.includes("what happened in this case")
   ) {
     return { type: "case", data: RESPONSE_LIBRARY.summary };
   }
 
-  if (q.includes("primary suspect") || q.includes("main suspect") || q.includes("suspect")) {
+  if (
+    q.includes("primary suspect") ||
+    q.includes("main suspect") ||
+    q.includes("suspect") ||
+    q.includes("who did it") ||
+    q.includes("who is involved") ||
+    q.includes("who is the accused") ||
+    q.includes("who is the defendant")
+  ) {
     return { type: "case", data: RESPONSE_LIBRARY.suspect };
   }
 
-  if (q.includes("evidence") && (q.includes("link") || q.includes("links") || q.includes("connect"))) {
+  if (
+    q.includes("evidence") && (q.includes("link") || q.includes("links") || q.includes("connect"))
+  ) {
     return { type: "case", data: RESPONSE_LIBRARY.evidence };
   }
 
-  if (q.includes("timeline")) {
+  if (
+    q.includes("what evidence is there") ||
+    q.includes("what proves it") ||
+    q.includes("what links him") ||
+    q.includes("what links the accused") ||
+    q.includes("what links the suspect")
+  ) {
+    return { type: "case", data: RESPONSE_LIBRARY.evidence };
+  }
+
+  if (
+    q.includes("timeline") ||
+    q.includes("when did it happen") ||
+    q.includes("order of events") ||
+    q.includes("sequence of events") ||
+    q.includes("what is the timeline") ||
+    q.includes("what is the timeline of events")
+  ) {
     return { type: "case", data: RESPONSE_LIBRARY.timeline };
   }
 
-  if (q.includes("device") || q.includes("recovered")) {
+  if (
+    q.includes("device") ||
+    q.includes("recovered") ||
+    q.includes("what was seized") ||
+    q.includes("what hardware was recovered") ||
+    q.includes("what devices were seized") ||
+    q.includes("what devices were recovered")
+  ) {
     return { type: "case", data: RESPONSE_LIBRARY.device };
   }
 
-  if (q.includes("intent")) {
+  if (q.includes("intent") || q.includes("likely intent")) {
     return { type: "case", data: RESPONSE_LIBRARY.intent };
   }
 
@@ -679,12 +719,21 @@ function getResponse(query) {
     q.includes("support the allegation") ||
     q.includes("support the case") ||
     q.includes("strongly support") ||
-    q.includes("sufficient evidence")
+    q.includes("sufficient evidence") ||
+    q.includes("does the evidence support the case") ||
+    q.includes("how strong is the case") ||
+    q.includes("is there enough evidence")
   ) {
     return { type: "case", data: RESPONSE_LIBRARY.support };
   }
 
-  if (q.includes("communications") || q.includes("emails") || q.includes("messages")) {
+  if (
+    q.includes("communications") ||
+    q.includes("emails") ||
+    q.includes("messages") ||
+    q.includes("texts") ||
+    q.includes("what communications are most important")
+  ) {
     return { type: "case", data: RESPONSE_LIBRARY.communications };
   }
 
@@ -980,6 +1029,8 @@ function AssistantCaseMessage({ data, expanded, onToggle, onArtefactClick }) {
                 </ul>
               </div>
 
+              <AnalysisTimeline steps={data.process} />
+              
               <div className="mt-4 rounded-lg bg-white/5 px-3 py-2 text-[11px] font-mono text-green-300">
                 <div className="uppercase tracking-wide mb-1">Confidence Rationale</div>
                 <div>{data.assessmentConfidence.rationale}</div>
@@ -999,12 +1050,136 @@ function AssistantCaseMessage({ data, expanded, onToggle, onArtefactClick }) {
   );
 }
 
+function buildAnalysisSteps(result, query) {
+  if (result.type === "greeting") {
+    return [
+      "Initialising session context",
+      "Recognising greeting intent",
+      "Preparing system response",
+    ];
+  }
+
+  if (result.type === "case") {
+    const steps = [
+      `Classifying query intent: ${result.data.intent}`,
+      "Searching indexed artefact library",
+      `Ranking ${result.data.relevance.length} relevant artefacts`,
+    ];
+
+    if (result.data.communicationThreat?.enabled) {
+      steps.push("Running communications threat analysis");
+    }
+
+    steps.push("Evaluating evidential confidence");
+    steps.push("Synthesising constrained response");
+
+    return steps;
+  }
+
+  return [
+    "Parsing free-text query",
+    "Checking against supported response paths",
+    "Unable to confidently map query",
+    "Preparing fallback response",
+  ];
+}
+
+async function runAnalysisAnimation(steps, setAnalysisSteps, setActiveStepIndex) {
+  setAnalysisSteps(steps);
+  setActiveStepIndex(-1);
+
+  for (let i = 0; i < steps.length; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    setActiveStepIndex(i);
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, 250));
+}
+
+function AnalysisOverlay({ visible, steps, activeStepIndex }) {
+  if (!visible) return null;
+
+  return (
+    <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/35 backdrop-blur-[2px]">
+      <div className="w-[92%] max-w-md rounded-2xl bg-white/95 dark:bg-[#111111]/95 p-4 shadow-2xl ring-1 ring-gray-200 dark:ring-gray-800">
+        <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#16a085]">
+          Live Assessment Process
+        </div>
+        <div className="mt-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
+          Analysing case artefacts...
+        </div>
+
+        <div className="mt-4 space-y-2">
+          {steps.map((step, index) => {
+            const isComplete = index < activeStepIndex;
+            const isActive = index === activeStepIndex;
+
+            return (
+              <div
+                key={step}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2 ring-1 ${
+                  isActive
+                    ? "bg-[#16a085]/10 ring-[#16a085]/30"
+                    : isComplete
+                    ? "bg-gray-50 dark:bg-[#171717] ring-gray-200 dark:ring-gray-800"
+                    : "bg-white/60 dark:bg-[#171717]/60 ring-gray-100 dark:ring-gray-900"
+                }`}
+              >
+                <div
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    isActive
+                      ? "bg-[#16a085] animate-pulse"
+                      : isComplete
+                      ? "bg-[#16a085]"
+                      : "bg-gray-300 dark:bg-gray-700"
+                  }`}
+                />
+                <div
+                  className={`text-xs ${
+                    isActive
+                      ? "text-gray-900 dark:text-gray-100 font-medium"
+                      : "text-gray-600 dark:text-gray-400"
+                  }`}
+                >
+                  {step}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AnalysisTimeline({ steps }) {
+  if (!steps || steps.length === 0) return null;
+
+  return (
+    <div className="mt-4 rounded-xl bg-gray-50 dark:bg-[#101010] px-3 py-3 ring-1 ring-gray-200 dark:ring-gray-800">
+      <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#16a085]">
+        Analysis Stages
+      </div>
+      <div className="mt-3 space-y-2">
+        {steps.map((step, index) => (
+          <div key={step} className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#16a085]/10 text-[10px] font-mono text-[#16a085]">
+              {index + 1}
+            </div>
+            <div className="text-[11px] text-gray-700 dark:text-gray-300">{step}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function MachineInvestigator() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [openAnalysisIndex, setOpenAnalysisIndex] = useState(null);
   const [selectedArtefact, setSelectedArtefact] = useState(null);
-  const [caseSupportIndex, setCaseSupportIndex] = useState(BASE_CASE_SUPPORT_INDEX);
+  const caseSupportIndex = CASE_SUPPORT_INDEX;
   const [terminalLogs, setTerminalLogs] = useState([
     `[INIT] ${CASE_ID} package mounted`,
     `[INDEX] ${EVIDENCE_COUNT} artefacts registered`,
@@ -1013,6 +1188,9 @@ export default function MachineInvestigator() {
   ]);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [questionsOpen, setQuestionsOpen] = useState(false);
+  const [isAnalysing, setIsAnalysing] = useState(false);
+  const [analysisSteps, setAnalysisSteps] = useState([]);
+  const [activeStepIndex, setActiveStepIndex] = useState(-1);
 
   const scrollRef = useRef(null);
   const terminalRef = useRef(null);
@@ -1033,11 +1211,16 @@ export default function MachineInvestigator() {
     });
   }, [terminalLogs, terminalOpen]);
 
-  const handleSend = (text) => {
+  const handleSend = async (text) => {
     const trimmed = text.trim();
     if (!trimmed) return;
 
     const result = getResponse(trimmed);
+    const steps = buildAnalysisSteps(result, trimmed);
+
+    setIsAnalysing(true);
+    await runAnalysisAnimation(steps, setAnalysisSteps, setActiveStepIndex);
+    setIsAnalysing(false);
 
     let assistantMessage;
     let newLogs = [`[QUERY] ${trimmed}`];
@@ -1047,31 +1230,44 @@ export default function MachineInvestigator() {
         role: "assistant",
         type: "greeting",
         text: result.text,
+        process: steps,
       };
       setCaseSupportIndex(BASE_CASE_SUPPORT_INDEX);
       newLogs = [
         ...newLogs,
-        "[INFO] greeting_intent_detected",
+        "[MODEL] session_context_loaded",
+        "[INTENT] greeting_detected",
         "[OUTPUT] session_message_returned",
       ];
     } else if (result.type === "case") {
       assistantMessage = {
         role: "assistant",
         type: "case",
-        data: result.data,
+        data: {
+          ...result.data,
+          process: steps,
+        },
       };
-      setCaseSupportIndex(result.data.caseSupportIndex ?? BASE_CASE_SUPPORT_INDEX);
-      newLogs = [...newLogs, ...result.data.terminal];
+      setCaseSupportIndex(caseSupportIndex);
+      newLogs = [
+        ...newLogs,
+        "[MODEL] constrained_case_reasoning_engine",
+        "[RETRIEVAL] indexed_artefact_search_complete",
+        ...result.data.terminal,
+        "[CONFIDENCE] evidential_alignment_review_complete",
+      ];
     } else {
       assistantMessage = {
         role: "assistant",
         type: "fallback",
         text: result.text,
+        process: steps,
       };
-      setCaseSupportIndex(BASE_CASE_SUPPORT_INDEX);
+      setCaseSupportIndex(caseSupportIndex);
       newLogs = [
         ...newLogs,
-        "[WARN] no_supported_intent_matched",
+        "[MODEL] constrained_case_reasoning_engine",
+        "[WARN] unsupported_or_unclear_query",
         "[OUTPUT] admin_referral_returned",
       ];
     }
@@ -1087,7 +1283,7 @@ export default function MachineInvestigator() {
     setSelectedArtefact(null);
     setQuestionsOpen(false);
     setInput("");
-  };
+    };
 
   return (
     <main className="h-[100dvh] overflow-hidden bg-[#efeee8] dark:bg-[#121212] text-black dark:text-white">
@@ -1099,6 +1295,11 @@ export default function MachineInvestigator() {
       `}</style>
 
       <div className="mx-auto flex h-[100dvh] max-w-lg flex-col overflow-hidden">
+        <AnalysisOverlay
+          visible={isAnalysing}
+          steps={analysisSteps}
+          activeStepIndex={activeStepIndex}
+        />
         <header className="shrink-0 border-b border-gray-300 dark:border-gray-800 bg-[#efeee8]/92 dark:bg-[#121212]/92 backdrop-blur px-4 pt-4 pb-3">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#16a085]/10 text-[#16a085] text-xs font-bold">
