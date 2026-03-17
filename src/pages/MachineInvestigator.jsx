@@ -12,10 +12,15 @@ const SUGGESTED_QUESTIONS = [
   "Give me an incident summary",
   "Who is the primary suspect?",
   "What evidence links the suspect?",
-  "Show me the timeline",
   "What devices were recovered?",
   "What is the likely intent?",
+  "Does the evidence strongly support the allegation?",
+  "What communications are most important?",
+  "What is the timeline of events?",
 ];
+
+const FALLBACK_MESSAGE =
+  "I haven't been trained on this or am not understanding it properly, please speak to the admin for further assistance.";
 
 const ARTEFACTS = {
   "ART-001": {
@@ -424,6 +429,84 @@ const RESPONSE_LIBRARY = {
       "[OUTPUT] Intent assessment compiled",
     ],
   },
+  support: {
+    mode: "analysis",
+    answer:
+      "The currently loaded artefact set provides strong support for the allegation. The most persuasive features are repeated transaction structure, seized-device findings, communication-linked coordination, and corroborative movement evidence. The case support view is strong because the artefacts do not rely on one isolated point: they reinforce one another across planning, access, execution, and aftermath.",
+    assessmentConfidence: {
+      level: "High",
+      rationale:
+        "The combined artefact set aligns closely with the allegation and provides strong multi-source support.",
+      score: 93,
+    },
+    caseSupportIndex: 92,
+    intent: "Evidential Sufficiency",
+    relevance: [
+      { artefactId: "ART-002", score: 92 },
+      { artefactId: "ART-003", score: 90 },
+      { artefactId: "ART-008", score: 87 },
+      { artefactId: "ART-012", score: 84 },
+    ],
+    communicationThreat: {
+      enabled: true,
+      score: 80,
+      rationale:
+        "Communications evidence contributes materially to support for the allegation, though it is not the sole evidential basis.",
+      artefactIds: ["ART-008"],
+    },
+    trace: [
+      "Query classified as evidential_sufficiency",
+      "Cross-domain artefacts compared against allegation summary",
+      "Support weighting calculated across planning, execution, and corroboration",
+      "Case support assessment generated",
+    ],
+    terminal: [
+      "[INTENT] evidential_sufficiency",
+      "[MATCH] Fraud Transaction Schedule scored 0.92",
+      "[MATCH] Device Extraction - Samsung S21 scored 0.90",
+      "[MATCH] Communications Log Extract scored 0.87",
+      "[OUTPUT] Case support view generated",
+    ],
+  },
+  communications: {
+    mode: "analysis",
+    answer:
+      "The most important communications in CASE-000912 are the recovered log extracts, internal bank escalation email, and burst call metadata. These artefacts are valuable because they show timing, coordination language, and escalation triggers around the suspected fraud windows.",
+    assessmentConfidence: {
+      level: "High",
+      rationale:
+        "The communication artefacts directly match the query theme and strongly support both coordination and timing analysis.",
+      score: 88,
+    },
+    caseSupportIndex: 80,
+    intent: "Communications Review",
+    relevance: [
+      { artefactId: "ART-008", score: 93 },
+      { artefactId: "ART-015", score: 88 },
+      { artefactId: "ART-016", score: 84 },
+      { artefactId: "ART-003", score: 77 },
+    ],
+    communicationThreat: {
+      enabled: true,
+      score: 86,
+      rationale:
+        "The communication evidence contains coordination indicators and timing features relevant to threat-oriented interpretation.",
+      artefactIds: ["ART-008", "ART-015", "ART-016"],
+    },
+    trace: [
+      "Query classified as communications_review",
+      "Communication artefacts isolated from broader evidence set",
+      "Threat-related indicators weighted",
+      "Communications assessment returned",
+    ],
+    terminal: [
+      "[INTENT] communications_review",
+      "[MATCH] Communications Log Extract scored 0.93",
+      "[MATCH] Bank Security Escalation Email scored 0.88",
+      "[MATCH] Call Metadata Table scored 0.84",
+      "[OUTPUT] Communications review generated",
+    ],
+  },
 };
 
 const GREETINGS = [
@@ -592,9 +675,22 @@ function getResponse(query) {
     return { type: "case", data: RESPONSE_LIBRARY.intent };
   }
 
+  if (
+    q.includes("support the allegation") ||
+    q.includes("support the case") ||
+    q.includes("strongly support") ||
+    q.includes("sufficient evidence")
+  ) {
+    return { type: "case", data: RESPONSE_LIBRARY.support };
+  }
+
+  if (q.includes("communications") || q.includes("emails") || q.includes("messages")) {
+    return { type: "case", data: RESPONSE_LIBRARY.communications };
+  }
+
   return {
-    type: "generic",
-    data: buildGenericResponse(query),
+    type: "fallback",
+    text: FALLBACK_MESSAGE,
   };
 }
 
@@ -744,6 +840,28 @@ function AssessmentMetric({ label, value, tone = "neutral" }) {
         {value}
       </div>
     </div>
+  );
+}
+
+function ToggleBar({ title, open, onToggle, direction = "down" }) {
+  const rotation = open ? "rotate-180" : "rotate-0";
+  const label = direction === "up" ? "Expand upward" : "Expand";
+
+  return (
+    <button
+      onClick={onToggle}
+      className="flex w-full items-center justify-between rounded-xl bg-white/70 dark:bg-[#171717] px-3 py-2 text-left ring-1 ring-gray-200 dark:ring-gray-800"
+      aria-label={label}
+    >
+      <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#16a085]">
+        {title}
+      </span>
+      <span
+        className={`text-xs text-gray-600 dark:text-gray-300 transition-transform ${rotation}`}
+      >
+        ↑
+      </span>
+    </button>
   );
 }
 
@@ -915,6 +1033,8 @@ export default function MachineInvestigator() {
     `[MODE] ${SYSTEM_MODE.toLowerCase().replace(/\s+/g, "_")} enabled`,
     "[READY] Awaiting analyst query",
   ]);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [questionsOpen, setQuestionsOpen] = useState(false);
 
   const scrollRef = useRef(null);
   const terminalRef = useRef(null);
@@ -933,7 +1053,7 @@ export default function MachineInvestigator() {
       top: terminalRef.current.scrollHeight,
       behavior: "smooth",
     });
-  }, [terminalLogs]);
+  }, [terminalLogs, terminalOpen]);
 
   const handleSend = (text) => {
     const trimmed = text.trim();
@@ -956,7 +1076,7 @@ export default function MachineInvestigator() {
         "[INFO] greeting_intent_detected",
         "[OUTPUT] session_message_returned",
       ];
-    } else if (result.type === "case" || result.type === "generic") {
+    } else if (result.type === "case") {
       assistantMessage = {
         role: "assistant",
         type: "case",
@@ -968,14 +1088,13 @@ export default function MachineInvestigator() {
       assistantMessage = {
         role: "assistant",
         type: "fallback",
-        text:
-          "No relevant assessment path could be constructed from the loaded case package.",
+        text: result.text,
       };
       setCaseSupportIndex(BASE_CASE_SUPPORT_INDEX);
       newLogs = [
         ...newLogs,
         "[WARN] no_supported_intent_matched",
-        "[OUTPUT] fallback_response_returned",
+        "[OUTPUT] admin_referral_returned",
       ];
     }
 
@@ -988,6 +1107,7 @@ export default function MachineInvestigator() {
     setTerminalLogs((prev) => [...prev.slice(-10), ...newLogs]);
     setOpenAnalysisIndex(null);
     setSelectedArtefact(null);
+    setQuestionsOpen(false);
     setInput("");
   };
 
@@ -1081,45 +1201,65 @@ export default function MachineInvestigator() {
         )}
 
         <div className="shrink-0 border-t border-gray-300 dark:border-gray-800 bg-[#efeee8]/95 dark:bg-[#121212]/95 backdrop-blur px-3 pt-2 pb-3">
-          <div
-            ref={terminalRef}
-            className="mb-2 max-h-24 overflow-y-auto rounded-xl bg-[#0d1117] px-3 py-2 text-[10px] font-mono text-green-400 ring-1 ring-[#1e2732]"
-          >
-            {terminalLogs.map((log, i) => (
-              <div key={`${log}-${i}`} className="leading-5">
-                {log}
-              </div>
-            ))}
-          </div>
-
-          <div className="mb-2 grid grid-cols-2 gap-2">
-            {quickActions.map((question) => (
-              <button
-                key={question}
-                onClick={() => handleSend(question)}
-                className="rounded-xl bg-white dark:bg-[#171717] px-3 py-2 text-[11px] font-medium text-gray-700 dark:text-gray-200 shadow-sm ring-1 ring-gray-200 dark:ring-gray-800 text-left"
-              >
-                {question}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend(input)}
-              placeholder="Query case evidence..."
-              className="flex-1 rounded-xl bg-white dark:bg-[#171717] px-4 py-3 text-sm text-black dark:text-white outline-none ring-1 ring-gray-200 dark:ring-gray-800"
+          <div className="space-y-2">
+            <ToggleBar
+              title="System Log"
+              open={terminalOpen}
+              onToggle={() => setTerminalOpen((v) => !v)}
+              direction="up"
             />
-            <button
-              onClick={() => handleSend(input)}
-              disabled={!input.trim()}
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#16a085] text-white disabled:opacity-30"
-            >
-              ↑
-            </button>
+
+            {terminalOpen && (
+              <div
+                ref={terminalRef}
+                className="max-h-16 overflow-y-auto rounded-xl bg-[#0d1117] px-3 py-2 text-[10px] font-mono text-green-400 ring-1 ring-[#1e2732]"
+              >
+                {terminalLogs.map((log, i) => (
+                  <div key={`${log}-${i}`} className="leading-4">
+                    {log}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <ToggleBar
+              title="Demo Questions"
+              open={questionsOpen}
+              onToggle={() => setQuestionsOpen((v) => !v)}
+              direction="up"
+            />
+
+            {questionsOpen && (
+              <div className="grid grid-cols-2 gap-2">
+                {quickActions.map((question) => (
+                  <button
+                    key={question}
+                    onClick={() => handleSend(question)}
+                    className="rounded-xl bg-white dark:bg-[#171717] px-3 py-2 text-[11px] font-medium text-gray-700 dark:text-gray-200 shadow-sm ring-1 ring-gray-200 dark:ring-gray-800 text-left"
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSend(input)}
+                placeholder="Query case evidence..."
+                className="flex-1 rounded-xl bg-white dark:bg-[#171717] px-4 py-3 text-sm text-black dark:text-white outline-none ring-1 ring-gray-200 dark:ring-gray-800"
+              />
+              <button
+                onClick={() => handleSend(input)}
+                disabled={!input.trim()}
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#16a085] text-white disabled:opacity-30"
+              >
+                ↑
+              </button>
+            </div>
           </div>
         </div>
       </div>

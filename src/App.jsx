@@ -203,7 +203,7 @@ function App() {
                   🧪 Dissertation Project
                 </h4>
                 <p className="text-sm text-gray-800 dark:text-gray-300">
-                  Developing a forensic-grade browser extension for capturing and analyzing live web activity with minimal footprint. The tool focuses on real-time metadata capture, encrypted logging, and exportable evidence bundles.
+                  AI model trained to demo forensic cases to assist with forensic investigations and analysis.
                 </p>
                 <a
                   href="https://github.com/hbpdev/My-Portfolio"
@@ -244,8 +244,8 @@ function App() {
                   <ul className="list-disc list-inside space-y-1">
                     {[
                       "Maths – 7", "English Literature – 6", "English Language – 7",
-                      "Biology – 9", "Chemistry – 7", "Physics – 6",
-                      "Drama – 5", "Music – 6", "D & T – 5", "PE – 6"
+                      "Biology – 8", "Chemistry – 7", "Physics – 7",
+                      "Drama – 5", "Music – 7", "D & T – 5", "PE – 6"
                     ].map((item, i) => <li key={i}>{item}</li>)}
                   </ul>
                 </div>
