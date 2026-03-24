@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 const CASE_SUBTITLE = "Forensic Assessment Interface";
 const CASE_ID = "CASE-000912";
-const EVIDENCE_COUNT = 18920;
+const INDEXED_RECORD_COUNT = 18920;
+const KEY_ARTEFACT_COUNT = 18;
 const SYSTEM_MODE = "Constrained Demo";
 const MODEL_STATE = "Loaded";
 const BASE_CASE_SUPPORT_INDEX = 98;
@@ -19,7 +20,7 @@ const SUGGESTED_QUESTIONS = [
 ];
 
 const FALLBACK_MESSAGE =
-  "I haven't been trained on this or am not understanding it properly, please speak to the admin for further assistance.";
+  "I haven't been trained on this or am not understanding your question properly, please reword your question. Further issues should be directed to the admin for further assistance.";
 
 const ARTEFACTS = {
   "ART-001": {
@@ -215,7 +216,7 @@ const RESPONSE_LIBRARY = {
         "The top-ranked artefacts strongly align with the allegation summary and provide consistent support for the briefing narrative.",
       score: 91,
     },
-    caseSupportIndex: 82,
+    
     intent: "Case Briefing",
     relevance: [
       { artefactId: "ART-001", score: 96 },
@@ -250,7 +251,7 @@ const RESPONSE_LIBRARY = {
         "The retrieved artefacts directly support suspect attribution across device, location, and coordination evidence.",
       score: 89,
     },
-    caseSupportIndex: 84,
+    
     intent: "Suspect Identification",
     relevance: [
       { artefactId: "ART-003", score: 94 },
@@ -289,7 +290,7 @@ const RESPONSE_LIBRARY = {
         "The leading artefacts are directly relevant to the allegation and strongly support a linked evidential narrative.",
       score: 94,
     },
-    caseSupportIndex: 91,
+    
     intent: "Evidence Correlation",
     relevance: [
       { artefactId: "ART-003", score: 94 },
@@ -329,7 +330,7 @@ const RESPONSE_LIBRARY = {
         "The timeline is well supported, though some chronology depends on correlation across multiple artefact types rather than a single continuous record.",
       score: 78,
     },
-    caseSupportIndex: 68,
+    
     intent: "Timeline Reconstruction",
     relevance: [
       { artefactId: "ART-012", score: 93 },
@@ -364,7 +365,7 @@ const RESPONSE_LIBRARY = {
         "The device answer is strongly supported by both seizure records and direct forensic examination artefacts.",
       score: 87,
     },
-    caseSupportIndex: 77,
+    
     intent: "Device Recovery",
     relevance: [
       { artefactId: "ART-018", score: 95 },
@@ -399,7 +400,7 @@ const RESPONSE_LIBRARY = {
         "Planning records, communication artefacts, and remote-access indicators align closely with the allegation and support a deliberate intent assessment.",
       score: 90,
     },
-    caseSupportIndex: 88,
+    
     intent: "Intent Assessment",
     relevance: [
       { artefactId: "ART-017", score: 93 },
@@ -438,7 +439,7 @@ const RESPONSE_LIBRARY = {
         "The combined artefact set aligns closely with the allegation and provides strong multi-source support.",
       score: 93,
     },
-    caseSupportIndex: 92,
+    
     intent: "Evidential Sufficiency",
     relevance: [
       { artefactId: "ART-002", score: 92 },
@@ -477,7 +478,7 @@ const RESPONSE_LIBRARY = {
         "The communication artefacts directly match the query theme and strongly support both coordination and timing analysis.",
       score: 88,
     },
-    caseSupportIndex: 80,
+    
     intent: "Communications Review",
     relevance: [
       { artefactId: "ART-008", score: 93 },
@@ -545,7 +546,7 @@ function buildGenericResponse(query) {
     score: 74,
   };
 
-  let caseSupportIndex = 74;
+  
   let communicationThreat = { enabled: false };
 
   if (q.includes("bank") || q.includes("transfer") || q.includes("money")) {
@@ -563,7 +564,7 @@ function buildGenericResponse(query) {
         "The selected artefacts closely match the financial activity described in the allegation summary.",
       score: 86,
     };
-    caseSupportIndex = 83;
+    
     communicationThreat = {
       enabled: true,
       score: 76,
@@ -586,7 +587,7 @@ function buildGenericResponse(query) {
         "The mobile artefacts directly support the query theme and have high relevance to the overall case narrative.",
       score: 88,
     };
-    caseSupportIndex = 79;
+    
     communicationThreat = {
       enabled: true,
       score: 81,
@@ -609,14 +610,13 @@ function buildGenericResponse(query) {
         "The returned artefacts are directly relevant to movement and geographic correlation.",
       score: 84,
     };
-    caseSupportIndex = 76;
+    
   }
 
   return {
     mode: "analysis",
     answer,
     assessmentConfidence,
-    caseSupportIndex,
     intent,
     relevance,
     communicationThreat,
@@ -737,8 +737,8 @@ function getResponse(query) {
   }
 
   return {
-    type: "fallback",
-    text: FALLBACK_MESSAGE,
+    type: "generic",
+    data: buildGenericResponse(query),
   };
 }
 
@@ -778,8 +778,8 @@ function MetaPill({ label, value }) {
 }
 
 function CaseSupportIndicator({ score }) {
-  const radius = 18;
-  const stroke = 4;
+  const radius = 16;
+  const stroke = 3.5;
   const normalizedRadius = radius - stroke;
   const circumference = normalizedRadius * 2 * Math.PI;
   const strokeDashoffset =
@@ -787,15 +787,15 @@ function CaseSupportIndicator({ score }) {
 
   return (
     <div className="flex items-center gap-2">
-      <div className="relative h-12 w-12">
-        <svg height="48" width="48">
+      <div className="relative h-10 w-10">
+        <svg height="40" width="40">
           <circle
             stroke="rgba(255,255,255,0.15)"
             fill="transparent"
             strokeWidth={stroke}
             r={normalizedRadius}
-            cx="24"
-            cy="24"
+            cx="20"
+            cy="20"
           />
           <circle
             stroke="#16a085"
@@ -805,18 +805,18 @@ function CaseSupportIndicator({ score }) {
             strokeDasharray={`${circumference} ${circumference}`}
             style={{ strokeDashoffset }}
             r={normalizedRadius}
-            cx="24"
-            cy="24"
-            transform="rotate(-90 24 24)"
+            cx="20"
+            cy="20"
+            transform="rotate(-90 20 20)"
           />
         </svg>
 
-        <div className="absolute inset-0 flex items-center justify-center text-[11px] font-mono font-semibold text-[#16a085]">
+        <div className="absolute inset-0 flex items-center justify-center text-[10px] font-mono font-semibold text-[#16a085]">
           {score}
         </div>
       </div>
 
-      <div className="text-[10px] font-mono uppercase text-gray-500 dark:text-gray-400 leading-tight">
+      <div className="text-[9px] font-mono uppercase text-gray-500 dark:text-gray-400 leading-tight">
         Case
         <br />
         Support
@@ -829,12 +829,14 @@ function ArtefactViewer({ artefact, onClose }) {
   if (!artefact) return null;
 
   return (
-    <div className="border-t border-gray-300 dark:border-gray-800 bg-white/95 dark:bg-[#111111]/95 px-3 py-3">
-      <div className="rounded-2xl bg-white dark:bg-[#171717] p-4 ring-1 ring-gray-200 dark:ring-gray-800 shadow-md">
+    <div className="border-t border-gray-300 bg-white/96 px-3 py-3 backdrop-blur animate-[slideUp_.22s_ease-out] dark:border-gray-800 dark:bg-[#111111]/96">
+      <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700" />
+
+      <div className="rounded-2xl bg-white p-4 ring-1 ring-gray-200 shadow-md dark:bg-[#171717] dark:ring-gray-800">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#16a085]">
-              Artefact Viewer
+              Evidence Viewer
             </div>
             <h3 className="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100">
               {artefact.id} · {artefact.title}
@@ -845,26 +847,47 @@ function ArtefactViewer({ artefact, onClose }) {
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg bg-gray-100 dark:bg-[#101010] px-2 py-1 text-xs text-gray-700 dark:text-gray-300"
+            className="rounded-lg bg-gray-100 px-2 py-1 text-xs text-gray-700 dark:bg-[#101010] dark:text-gray-300"
           >
             Close
           </button>
         </div>
 
-        <div className="mt-3 space-y-3 text-sm text-gray-800 dark:text-gray-200">
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-              Summary
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200 dark:bg-[#101010] dark:ring-gray-800">
+            <div className="text-[10px] font-mono uppercase text-gray-500 dark:text-gray-400">
+              Category
             </div>
-            <p className="mt-1">{artefact.summary}</p>
+            <div className="mt-1 text-[11px] font-mono text-gray-900 dark:text-gray-100">
+              {artefact.category}
+            </div>
           </div>
+          <div className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200 dark:bg-[#101010] dark:ring-gray-800">
+            <div className="text-[10px] font-mono uppercase text-gray-500 dark:text-gray-400">
+              Status
+            </div>
+            <div className="mt-1 text-[11px] font-mono text-gray-900 dark:text-gray-100">
+              Loaded into case index
+            </div>
+          </div>
+        </div>
 
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-              Forensic Note
-            </div>
-            <p className="mt-1">{artefact.relevanceNote}</p>
+        <div className="mt-3">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            Summary
           </div>
+          <p className="mt-1 text-sm text-gray-800 dark:text-gray-200">{artefact.summary}</p>
+        </div>
+
+        <div className="mt-4 max-h-[38dvh] overflow-y-auto pr-1">
+          {renderArtefactBody(artefact)}
+        </div>
+
+        <div className="mt-4 rounded-xl bg-[#0d1117] px-3 py-3 text-green-300 ring-1 ring-[#1e2732]">
+          <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-green-300">
+            Forensic Relevance Note
+          </div>
+          <div className="mt-2 text-[11px] font-mono">{artefact.relevanceNote}</div>
         </div>
       </div>
     </div>
@@ -974,7 +997,7 @@ function AssistantCaseMessage({ data, expanded, onToggle, onArtefactClick }) {
                   <button
                     key={item.artefactId}
                     onClick={() => onArtefactClick(artefact)}
-                    className="rounded-full bg-gray-100 dark:bg-gray-800 px-2.5 py-1 text-[11px] font-medium text-gray-700 dark:text-gray-200"
+                    className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-medium text-gray-700 ring-1 ring-gray-200 transition hover:bg-[#16a085]/10 hover:text-[#16a085] dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-700 dark:hover:bg-[#16a085]/15"
                   >
                     {artefact.id} · {artefact.title}
                   </button>
@@ -1049,7 +1072,7 @@ function AssistantCaseMessage({ data, expanded, onToggle, onArtefactClick }) {
   );
 }
 
-function buildAnalysisSteps(result, query) {
+function buildAnalysisSteps(result) {
   if (result.type === "greeting") {
     return [
       "Initialising session context",
@@ -1058,7 +1081,7 @@ function buildAnalysisSteps(result, query) {
     ];
   }
 
-  if (result.type === "case") {
+  if (result.type === "case" || result.type === "generic") {
     const steps = [
       `Classifying query intent: ${result.data.intent}`,
       "Searching indexed artefact library",
@@ -1181,7 +1204,8 @@ export default function MachineInvestigator() {
   const caseSupportIndex = BASE_CASE_SUPPORT_INDEX;
   const [terminalLogs, setTerminalLogs] = useState([
     `[INIT] ${CASE_ID} package mounted`,
-    `[INDEX] ${EVIDENCE_COUNT} artefacts registered`,
+    `[INDEX] ${INDEXED_RECORD_COUNT} indexed records loaded`,
+    `[ARTEFACTS] ${KEY_ARTEFACT_COUNT} key artefacts surfaced`,
     `[MODE] ${SYSTEM_MODE.toLowerCase().replace(/\s+/g, "_")} enabled`,
     "[READY] Awaiting analyst query",
   ]);
@@ -1238,7 +1262,7 @@ export default function MachineInvestigator() {
         "[INTENT] greeting_detected",
         "[OUTPUT] session_message_returned",
       ];
-    } else if (result.type === "case") {
+    } else if (result.type === "case" || result.type === "generic") {
       assistantMessage = {
         role: "assistant",
         type: "case",
@@ -1291,6 +1315,17 @@ export default function MachineInvestigator() {
           0% { transform: translateX(-100%); }
           100% { transform: translateX(300%); }
         }
+
+        @keyframes slideUp {
+          0% {
+            opacity: 0;
+            transform: translateY(18px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
       `}</style>
 
       <div className="mx-auto flex h-[100dvh] max-w-lg flex-col overflow-hidden">
@@ -1299,31 +1334,37 @@ export default function MachineInvestigator() {
           steps={analysisSteps}
           activeStepIndex={activeStepIndex}
         />
-        <header className="shrink-0 border-b border-gray-300 dark:border-gray-800 bg-[#efeee8]/92 dark:bg-[#121212]/92 backdrop-blur px-4 pt-4 pb-3">
+        <header className="shrink-0 border-b border-gray-300 bg-[#efeee8]/92 px-4 pt-3 pb-3 backdrop-blur dark:border-gray-800 dark:bg-[#121212]/92">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#16a085]/10 text-[#16a085] text-xs font-bold">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#16a085]/10 text-xs font-bold text-[#16a085]">
               MI
             </div>
 
             <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-3">
-                <h1 className="text-base font-bold tracking-tight">{CASE_ID}</h1>
-                <div className="flex items-center gap-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h1 className="text-sm font-bold tracking-[0.18em] text-gray-900 dark:text-gray-100">
+                    {CASE_ID}
+                  </h1>
+                  <p className="mt-1 text-[11px] text-gray-600 dark:text-gray-400">
+                    {CASE_SUBTITLE}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
                   <span className="rounded-full bg-[#16a085]/10 px-2 py-1 text-[10px] font-mono uppercase tracking-wide text-[#16a085]">
                     {MODEL_STATE}
                   </span>
                   <CaseSupportIndicator score={caseSupportIndex} />
                 </div>
               </div>
-              <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-400">
-                {CASE_SUBTITLE}
-              </p>
             </div>
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
             <MetaPill label="Case ID" value={CASE_ID} />
-            <MetaPill label="Artefacts" value={String(EVIDENCE_COUNT)} />
+            <MetaPill label="Records" value={String(INDEXED_RECORD_COUNT)} />
+            <MetaPill label="Artefacts" value={String(KEY_ARTEFACT_COUNT)} />
             <MetaPill label="Mode" value={SYSTEM_MODE} />
           </div>
         </header>
