@@ -14,7 +14,7 @@ const SUGGESTED_QUESTIONS = [
   "What evidence links the suspect?",
   "What devices were recovered?",
   "What is the likely intent?",
-  "Does the evidence strongly support the allegation?",
+  "What is the verdict?",
   "What communications are most important?",
   "What is the timeline of events?",
 ];
@@ -32,6 +32,20 @@ const ARTEFACTS = {
       "Initial report documenting unauthorised outbound transfers detected across two corporate accounts on 14 March 2024.",
     relevanceNote:
       "Establishes the first confirmed incident point and frames the allegation summary.",
+    documentSections: [
+      {
+        heading: "Incident Overview",
+        body: "At 06:14 on 14 March 2024, internal fraud-monitoring controls identified repeated overnight outbound transfers affecting two linked corporate accounts.",
+      },
+      {
+        heading: "Initial Observations",
+        body: "The transaction timing, repeated structure, and related authentication anomalies suggested a deliberate compromise rather than user error.",
+      },
+      {
+        heading: "Immediate Action",
+        body: "The accounts were escalated for containment review and associated device-trust events were preserved for investigation.",
+      },
+    ],
   },
   "ART-002": {
     id: "ART-002",
@@ -42,6 +56,15 @@ const ARTEFACTS = {
       "Transaction sheet showing repeated transfer windows between 02:10 and 03:40 across six dates.",
     relevanceNote:
       "Supports the repeated and structured nature of the offending pattern.",
+    table: {
+      columns: ["Date", "Time", "Destination", "Amount", "Status"],
+      rows: [
+        ["08/03/2024", "02:14", "Cluster A", "£18,400", "Flagged"],
+        ["10/03/2024", "02:41", "Cluster B", "£22,150", "Flagged"],
+        ["11/03/2024", "03:09", "Cluster A", "£16,880", "Flagged"],
+        ["12/03/2024", "02:58", "Cluster C", "£24,600", "Flagged"],
+      ],
+    },
   },
   "ART-003": {
     id: "ART-003",
@@ -52,17 +75,39 @@ const ARTEFACTS = {
       "Physical extraction from a seized Samsung S21 showing encrypted chat remnants, deleted call metadata, and temporary access codes.",
     relevanceNote:
       "Key artefact connecting communications, operational coordination, and credential handling.",
+    extraction: {
+      device: "Samsung Galaxy S21",
+      attribution: "Attributed to Marcus Voss",
+      status: "Physical extraction completed",
+      highlights: [
+        "Deleted messaging residue recovered from application cache",
+        "Call activity aligns with flagged transfer windows",
+        "Temporary verification-code fragments found in screenshot cache",
+        "Deleted note fragments contain threshold and bank references",
+      ],
+    },
   },
   "ART-004": {
-    id: "ART-004",
-    title: "Laptop Examination - HP ProBook",
-    type: "Computer Forensics",
-    category: "device",
-    summary:
-      "Disk image review identified VPN session history, cached banking portal pages, and a draft worksheet of target account details.",
-    relevanceNote:
-      "Links the workstation environment to planning and execution support.",
+  id: "ART-004",
+  title: "Laptop Examination - HP ProBook",
+  type: "Computer Forensics",
+  category: "device",
+  summary:
+    "Disk image review identified VPN session history, cached banking portal pages, and a draft worksheet of target account details.",
+  relevanceNote:
+    "Links the workstation environment to planning and execution support.",
+  extraction: {
+    device: "HP ProBook 450 G8",
+    attribution: "Recovered from suspect address during arrest search",
+    status: "Disk image acquired and reviewed",
+    highlights: [
+      "Browser cache contained banking portal session remnants",
+      "Draft worksheet matched target account naming patterns",
+      "VPN session history aligned with pre-event preparation windows",
+      "Recent file activity indicated access to planning material shortly before fraud dates",
+    ],
   },
+},
   "ART-005": {
     id: "ART-005",
     title: "CCTV - Eastside ATM",
@@ -72,27 +117,46 @@ const ARTEFACTS = {
       "Footage places the suspect vehicle near an ATM used during one of the withdrawal windows.",
     relevanceNote:
       "Corroborates physical proximity during the offence window.",
+    media: {
+      location: "Eastside ATM, Cardiff",
+      timestamp: "12/03/2024 03:22",
+      frameNote:
+        "A dark hatchback consistent with the registered suspect vehicle is visible within the ATM perimeter shortly after a flagged transfer sequence.",
+    },
   },
   "ART-006": {
-    id: "ART-006",
-    title: "CCTV - Station Retail Unit",
-    type: "Video Evidence",
-    category: "location",
-    summary:
-      "Footage shows Marcus Voss entering a retail unit with a secondary device shortly after a flagged transfer sequence.",
-    relevanceNote:
-      "Supports movement chronology and device handling immediately after offence activity.",
+  id: "ART-006",
+  title: "CCTV - Station Retail Unit",
+  type: "Video Evidence",
+  category: "location",
+  summary:
+    "Footage shows Marcus Voss entering a retail unit with a secondary device shortly after a flagged transfer sequence.",
+  relevanceNote:
+    "Supports movement chronology and device handling immediately after offence activity.",
+  media: {
+    location: "Station Retail Unit, Cardiff",
+    timestamp: "12/03/2024 03:41",
+    frameNote:
+      "Subject consistent with Marcus Voss enters premises carrying a small secondary handset shortly after ATM-area movement.",
   },
-  "ART-007": {
-    id: "ART-007",
-    title: "Vehicle GPS Correlation",
-    type: "Location Data",
-    category: "location",
-    summary:
-      "Recovered vehicle route history aligns with banking district locations and later cash-out points.",
-    relevanceNote:
-      "Links movement patterns to the offence geography.",
-  },
+},
+"ART-007": {
+  id: "ART-007",
+  title: "Vehicle GPS Correlation",
+  type: "Location Data",
+  category: "location",
+  summary:
+    "Recovered vehicle route history aligns with banking district locations and later cash-out points.",
+  relevanceNote:
+    "Links movement patterns to the offence geography.",
+  timeline: [
+    "01:42 - Vehicle departs registered overnight location",
+    "02:06 - Vehicle enters banking district perimeter",
+    "03:18 - Route aligns with Eastside ATM area",
+    "03:37 - Movement recorded near station retail unit",
+    "04:11 - Vehicle returns westbound toward residential zone",
+  ],
+},
   "ART-008": {
     id: "ART-008",
     title: "Communications Log Extract",
@@ -102,37 +166,69 @@ const ARTEFACTS = {
       "Recovered messages reference 'windows', 'limits', and 'clearance' in terms consistent with timed fraudulent activity.",
     relevanceNote:
       "Strongly supports coordination and operational intent through communications language.",
+    messages: [
+      { sender: "Unknown-Alpha", time: "01:58", text: "Window opens after reset. Keep under the limit first." },
+      { sender: "Marcus Voss", time: "02:01", text: "Understood. Test first, then clear once codes land." },
+      { sender: "Unknown-Alpha", time: "02:47", text: "Clearance confirmed. Move before checks refresh." },
+    ],
   },
   "ART-009": {
-    id: "ART-009",
-    title: "Deleted Notes Recovery",
-    type: "Mobile Forensics",
-    category: "device",
-    summary:
-      "Recovered deleted notes include partial bank names, numeric identifiers, and references to threshold testing.",
-    relevanceNote:
-      "Indicates reconnaissance and preparation rather than incidental possession.",
-  },
-  "ART-010": {
-    id: "ART-010",
-    title: "VPN Session History",
-    type: "Network Artefact",
-    category: "network",
-    summary:
-      "Repeated VPN sessions from the examined laptop map to dates preceding the main fraud wave.",
-    relevanceNote:
-      "Supports remote-access preparation and concealment behaviour.",
-  },
-  "ART-011": {
-    id: "ART-011",
-    title: "USB Wallet Archive",
-    type: "Digital Storage",
-    category: "financial",
-    summary:
-      "Encrypted USB contained wallet references, export files, and naming conventions matching seized financial documents.",
-    relevanceNote:
-      "Suggests handling and storage of fraud proceeds.",
-  },
+  id: "ART-009",
+  title: "Deleted Notes Recovery",
+  type: "Mobile Forensics",
+  category: "device",
+  summary:
+    "Recovered deleted notes include partial bank names, numeric identifiers, and references to threshold testing.",
+  relevanceNote:
+    "Indicates reconnaissance and preparation rather than incidental possession.",
+  documentSections: [
+    {
+      heading: "Recovered Fragment 1",
+      body: "Northbridge prompt changed after second attempt - keep first pass low.",
+    },
+    {
+      heading: "Recovered Fragment 2",
+      body: "Threshold test under twenty keeps review away from first run.",
+    },
+    {
+      heading: "Recovered Fragment 3",
+      body: "Need secondary trusted before higher movement.",
+    },
+  ],
+},
+
+"ART-010": {
+  id: "ART-010",
+  title: "VPN Session History",
+  type: "Network Artefact",
+  category: "network",
+  summary:
+    "Repeated VPN sessions from the examined laptop map to dates preceding the main fraud wave.",
+  relevanceNote:
+    "Supports remote-access preparation and concealment behaviour.",
+  timeline: [
+    "01/03/2024 23:42 - VPN session established",
+    "04/03/2024 00:18 - VPN session established",
+    "07/03/2024 23:57 - VPN session established",
+    "10/03/2024 01:31 - VPN session established",
+  ],
+},
+"ART-011": {
+  id: "ART-011",
+  title: "USB Wallet Archive",
+  type: "Digital Storage",
+  category: "financial",
+  summary:
+    "Encrypted USB contained wallet references, export files, and naming conventions matching seized financial documents.",
+  relevanceNote:
+    "Suggests handling and storage of fraud proceeds.",
+  inventory: [
+    "wallet_export_03.enc",
+    "temp_hold_refs.csv",
+    "bridge_notes.txt",
+    "offload_keys.bin",
+  ],
+},
   "ART-012": {
     id: "ART-012",
     title: "Analyst Timeline Notes",
@@ -142,27 +238,49 @@ const ARTEFACTS = {
       "Chronological reconstruction aligning communications, transfer execution, and suspect movement from January 2024 to March 2024.",
     relevanceNote:
       "Useful for case narrative reconstruction and briefing outputs.",
+    timeline: [
+      "Late January 2024 - reconnaissance activity inferred from deleted notes and target references.",
+      "Early March 2024 - repeated VPN sessions and account preparation indicators observed.",
+      "08-12 March 2024 - primary overnight transfer activity identified.",
+      "12 March 2024 - suspect movement correlates with ATM and post-event retail location.",
+      "14 March 2024 - bank escalation and formal incident recording.",
+    ],
   },
   "ART-013": {
-    id: "ART-013",
-    title: "Access Code Fragment Cache",
-    type: "Browser Artefact",
-    category: "device",
-    summary:
-      "Cached strings and screenshots indicate temporary storage of one-time verification codes during account access events.",
-    relevanceNote:
-      "Supports active account compromise rather than passive awareness.",
-  },
-  "ART-014": {
-    id: "ART-014",
-    title: "Secondary Device Registration Log",
-    type: "Platform Log",
-    category: "network",
-    summary:
-      "Records a newly enrolled secondary device on a targeted account shortly before fraudulent transfers commenced.",
-    relevanceNote:
-      "Links authentication bypass preparation to the offence timeline.",
-  },
+  id: "ART-013",
+  title: "Access Code Fragment Cache",
+  type: "Browser Artefact",
+  category: "device",
+  summary:
+    "Cached strings and screenshots indicate temporary storage of one-time verification codes during account access events.",
+  relevanceNote:
+    "Supports active account compromise rather than passive awareness.",
+  documentSections: [
+    {
+      heading: "Cached Content",
+      body: "One-time verification fragments were recovered from temporary browser storage and screenshot cache.",
+    },
+    {
+      heading: "Behavioural Interpretation",
+      body: "The storage pattern is consistent with short-term handling of live access codes during active account compromise.",
+    },
+  ],
+},
+"ART-014": {
+  id: "ART-014",
+  title: "Secondary Device Registration Log",
+  type: "Platform Log",
+  category: "network",
+  summary:
+    "Records a newly enrolled secondary device on a targeted account shortly before fraudulent transfers commenced.",
+  relevanceNote:
+    "Links authentication bypass preparation to the offence timeline.",
+  timeline: [
+    "10/03/2024 22:18 - Device registration initiated",
+    "10/03/2024 22:21 - Secondary factor confirmation recorded",
+    "10/03/2024 22:22 - Device trust granted",
+  ],
+},
   "ART-015": {
     id: "ART-015",
     title: "Bank Security Escalation Email",
@@ -172,6 +290,14 @@ const ARTEFACTS = {
       "Internal bank escalation notes unusual authentication changes and repeated overnight transaction clusters.",
     relevanceNote:
       "Confirms detection concerns and institutional impact through communication records.",
+    email: {
+      from: "fraud.monitoring@northbridgebank.internal",
+      to: "security.ops@northbridgebank.internal",
+      subject: "Escalation: overnight transaction clustering and trust-event anomalies",
+      timestamp: "14/03/2024 06:42",
+      body:
+        "We are escalating repeated overnight transfer clusters affecting two linked corporate accounts. Associated device-trust events and authentication irregularities appear linked. Requesting immediate review and containment action.",
+    },
   },
   "ART-016": {
     id: "ART-016",
@@ -182,6 +308,14 @@ const ARTEFACTS = {
       "Burst calling pattern between two disposable numbers coincides with transfer windows and post-event movement.",
     relevanceNote:
       "Supports coordinated activity rather than isolated offending.",
+    table: {
+      columns: ["Time", "From", "To", "Duration", "Context"],
+      rows: [
+        ["02:03", "Burner-01", "Burner-02", "00:41", "Pre-transfer contact"],
+        ["02:49", "Burner-02", "Burner-01", "01:02", "Mid-window contact"],
+        ["03:35", "Burner-01", "Burner-02", "00:27", "Post-transfer contact"],
+      ],
+    },
   },
   "ART-017": {
     id: "ART-017",
@@ -192,6 +326,20 @@ const ARTEFACTS = {
       "Recovered worksheet lists target entities, contact routes, and notes on account behaviour and security prompts.",
     relevanceNote:
       "Shows planning, target selection, and method development.",
+    documentSections: [
+      {
+        heading: "Target Selection",
+        body: "Worksheet identifies multiple business accounts with notes on approval timing and likely monitoring delays.",
+      },
+      {
+        heading: "Security Prompt Notes",
+        body: "References indicate observed threshold behaviour and likely friction points during verification.",
+      },
+      {
+        heading: "Execution Notes",
+        body: "Entries suggest staged testing before higher-value movement.",
+      },
+    ],
   },
   "ART-018": {
     id: "ART-018",
@@ -202,6 +350,12 @@ const ARTEFACTS = {
       "Search inventory confirms seizure of one phone, one laptop, one encrypted USB, and handwritten account fragments.",
     relevanceNote:
       "Supports continuity between seized devices and later examination.",
+    inventory: [
+      "1 x Samsung Galaxy S21",
+      "1 x HP ProBook laptop",
+      "1 x encrypted USB storage device",
+      "4 x handwritten account-reference slips",
+    ],
   },
 };
 
@@ -209,14 +363,13 @@ const RESPONSE_LIBRARY = {
   summary: {
     mode: "briefing",
     answer:
-      "CASE-000912 concerns a coordinated digital fraud operation involving unauthorised account access, timed transfer execution, and staged cash-out behaviour. From an unbiased AI assessment perspective, the case appears structured rather than opportunistic: the artefacts indicate reconnaissance, credential handling, secondary device enrolment, and repeated execution windows. The strongest evidential themes are communications coordination, compromised access preparation, and geographic correlation between suspect movement and fraud activity.",
+      "CASE-000912 concerns a coordinated digital fraud operation involving unauthorised account access, timed transfer execution, and staged cash-out behaviour. The artefacts indicate a structured sequence of reconnaissance, access preparation, execution, and post-event handling rather than opportunistic misuse.",
     assessmentConfidence: {
       level: "High",
       rationale:
-        "The top-ranked artefacts strongly align with the allegation summary and provide consistent support for the briefing narrative.",
+        "The top-ranked artefacts align consistently with the allegation and provide a coherent case narrative.",
       score: 91,
     },
-    
     intent: "Case Briefing",
     relevance: [
       { artefactId: "ART-001", score: 96 },
@@ -224,34 +377,41 @@ const RESPONSE_LIBRARY = {
       { artefactId: "ART-008", score: 88 },
       { artefactId: "ART-017", score: 84 },
     ],
-    communicationThreat: {
-      enabled: false,
-    },
+    reasoning: [
+      "The incident report establishes the initial fraud detection point.",
+      "Timeline reconstruction links preparation, execution, and escalation phases.",
+      "Communications indicate coordinated behaviour around execution windows.",
+      "Planning artefacts suggest deliberate targeting and method development.",
+    ],
+    limitations: [
+      "The summary is based on currently loaded artefacts rather than a full disclosure set.",
+      "Some behavioural conclusions rely on correlation across multiple artefact types.",
+      "The initial credential-compromise method is not fully established.",
+    ],
+    communicationThreat: { enabled: false },
     trace: [
       "Query classified as briefing_request",
-      "Narrative artefacts prioritised over threat-analysis artefacts",
-      "Case-level synthesis constructed from incident report, timeline, and communications context",
-      "Output formatted as an analyst-facing assessment summary",
+      "Narrative artefacts prioritised",
+      "Cross-source synthesis applied",
+      "Briefing output generated",
     ],
     terminal: [
       "[INTENT] briefing_request",
       "[MODE] case_assessment_summary",
-      "[MATCH] Initial Incident Report scored 0.96",
-      "[MATCH] Analyst Timeline Notes scored 0.92",
-      "[OUTPUT] Briefing response constructed",
+      "[OUTPUT] Briefing constructed",
     ],
   },
+
   suspect: {
     mode: "analysis",
     answer:
-      "The primary suspect is Marcus Voss, a former external systems contractor with prior technical exposure to banking workflows and authentication controls. The loaded artefact set does not rely on a single identifier in isolation; instead, it builds a consistent suspect profile through seized-device analysis, movement correlation, and corroborative communication-linked material.",
+      "The primary suspect is Marcus Voss, a former external systems contractor. Attribution is based on converging evidence from seized devices, communications patterns, and location correlation rather than a single identifier.",
     assessmentConfidence: {
       level: "High",
       rationale:
-        "The retrieved artefacts directly support suspect attribution across device, location, and coordination evidence.",
+        "Multiple independent artefact types support suspect attribution.",
       score: 89,
     },
-    
     intent: "Suspect Identification",
     relevance: [
       { artefactId: "ART-003", score: 94 },
@@ -259,38 +419,45 @@ const RESPONSE_LIBRARY = {
       { artefactId: "ART-007", score: 82 },
       { artefactId: "ART-016", score: 78 },
     ],
+    reasoning: [
+      "Device extraction links suspect to operational artefacts.",
+      "CCTV and GPS data place the suspect near key locations.",
+      "Call metadata supports coordinated behaviour.",
+      "Attribution is strengthened through multi-source corroboration.",
+    ],
+    limitations: [
+      "Attribution relies on combined artefact correlation rather than a single conclusive identifier.",
+      "Location evidence is corroborative rather than continuous tracking.",
+      "Communications are suggestive but not explicitly self-incriminating.",
+    ],
     communicationThreat: {
       enabled: true,
       score: 78,
-      rationale:
-        "Communication-linked metadata suggests coordinated timing and contact behaviour supporting organised execution.",
+      rationale: "Call metadata indicates coordinated timing behaviour.",
       artefactIds: ["ART-016"],
     },
     trace: [
       "Query classified as suspect_identification",
-      "Identity-linked artefacts ranked",
-      "Corroborative video, location, and device artefacts merged",
-      "Response generated using constrained case evidence",
+      "Identity artefacts ranked",
+      "Corroboration applied",
+      "Response generated",
     ],
     terminal: [
       "[INTENT] suspect_identification",
-      "[MATCH] Device Extraction - Samsung S21 scored 0.94",
-      "[MATCH] CCTV - Eastside ATM scored 0.86",
-      "[MATCH] Vehicle GPS Correlation scored 0.82",
-      "[OUTPUT] Identity response synthesised",
+      "[OUTPUT] Suspect identified",
     ],
   },
+
   evidence: {
     mode: "analysis",
     answer:
-      "The strongest links between Marcus Voss and the offence are recovered communications, seized-device artefacts, physical-location correlation, and authentication-related residue. Taken together, these support planning, access preparation, and operational execution rather than mere proximity to the event.",
+      "The evidential linkage is established through a combination of communications, device artefacts, authentication residue, and movement correlation. These collectively support planning, access, and execution phases.",
     assessmentConfidence: {
       level: "High",
       rationale:
-        "The leading artefacts are directly relevant to the allegation and strongly support a linked evidential narrative.",
+        "Strong cross-domain corroboration supports evidential linkage.",
       score: 94,
     },
-    
     intent: "Evidence Correlation",
     relevance: [
       { artefactId: "ART-003", score: 94 },
@@ -299,38 +466,45 @@ const RESPONSE_LIBRARY = {
       { artefactId: "ART-007", score: 81 },
       { artefactId: "ART-014", score: 79 },
     ],
+    reasoning: [
+      "Device artefacts provide direct linkage to suspect-controlled systems.",
+      "Communications indicate coordination and timing.",
+      "Authentication artefacts show active account handling.",
+      "Location data supports presence during offence windows.",
+    ],
+    limitations: [
+      "Some links are strongest when interpreted collectively rather than individually.",
+      "Credential acquisition method remains partially unresolved.",
+      "Certain artefacts are circumstantial without supporting context.",
+    ],
     communicationThreat: {
       enabled: true,
       score: 88,
-      rationale:
-        "Recovered communications indicate timed coordination and planning language linked to the offence pattern.",
+      rationale: "Communications indicate coordinated execution.",
       artefactIds: ["ART-008"],
     },
     trace: [
       "Query classified as evidence_correlation",
-      "Cross-source corroboration model applied",
-      "Top-ranked artefacts selected by relevance to suspect linkage",
-      "Answer composed around planning, access, and execution themes",
+      "Cross-domain matching",
+      "Correlation applied",
+      "Response generated",
     ],
     terminal: [
       "[INTENT] evidence_correlation",
-      "[MATCH] Device Extraction - Samsung S21 scored 0.94",
-      "[MATCH] Communications Log Extract scored 0.90",
-      "[MATCH] Access Code Fragment Cache scored 0.86",
-      "[OUTPUT] Correlation response generated",
+      "[OUTPUT] Evidence correlation complete",
     ],
   },
+
   timeline: {
     mode: "analysis",
     answer:
-      "The reconstructed timeline indicates initial reconnaissance activity before the main transfer sequence, followed by secondary device registration, overnight execution windows, and movement toward cash-out locations. The chronology supports a staged progression from preparation to execution rather than a single isolated event.",
+      "The timeline indicates progression from reconnaissance to preparation, followed by execution and post-event activity. The sequence supports a staged operation rather than a single isolated act.",
     assessmentConfidence: {
       level: "Medium",
       rationale:
-        "The timeline is well supported, though some chronology depends on correlation across multiple artefact types rather than a single continuous record.",
+        "Timeline is well supported but partially inferred from multiple sources.",
       score: 78,
     },
-    
     intent: "Timeline Reconstruction",
     relevance: [
       { artefactId: "ART-012", score: 93 },
@@ -338,34 +512,39 @@ const RESPONSE_LIBRARY = {
       { artefactId: "ART-014", score: 84 },
       { artefactId: "ART-016", score: 76 },
     ],
-    communicationThreat: {
-      enabled: false,
-    },
+    reasoning: [
+      "Reconnaissance precedes execution.",
+      "Device and authentication events align with preparation phase.",
+      "Transactions cluster within defined windows.",
+      "Movement follows execution events.",
+    ],
+    limitations: [
+      "Timeline is reconstructed rather than continuous.",
+      "Some sequencing is inferred from correlation.",
+      "Minute-level precision is limited.",
+    ],
+    communicationThreat: { enabled: false },
     trace: [
       "Query classified as timeline_reconstruction",
-      "Temporal artefacts weighted above identity artefacts",
-      "Chronology normalised into pre-event, event, and post-event phases",
-      "Sequence summary returned",
+      "Temporal artefacts prioritised",
+      "Sequence built",
     ],
     terminal: [
       "[INTENT] timeline_reconstruction",
-      "[MATCH] Analyst Timeline Notes scored 0.93",
-      "[MATCH] Fraud Transaction Schedule scored 0.88",
-      "[MATCH] Secondary Device Registration Log scored 0.84",
-      "[OUTPUT] Timeline reconstruction produced",
+      "[OUTPUT] Timeline produced",
     ],
   },
+
   device: {
     mode: "analysis",
     answer:
-      "Recovered digital devices in CASE-000912 include a Samsung Galaxy S21, an HP ProBook laptop, and an encrypted USB storage device. These items are relevant not just because they were seized, but because each contributes distinct evidential value across communications, access preparation, operational records, and post-transaction handling.",
+      "Recovered devices include a Samsung S21, HP ProBook, and encrypted USB. Each contributes evidence relating to communications, access, execution, and storage of proceeds.",
     assessmentConfidence: {
       level: "High",
       rationale:
-        "The device answer is strongly supported by both seizure records and direct forensic examination artefacts.",
+        "Device evidence is strongly supported by seizure and forensic extraction.",
       score: 87,
     },
-    
     intent: "Device Recovery",
     relevance: [
       { artefactId: "ART-018", score: 95 },
@@ -373,34 +552,39 @@ const RESPONSE_LIBRARY = {
       { artefactId: "ART-004", score: 89 },
       { artefactId: "ART-011", score: 83 },
     ],
-    communicationThreat: {
-      enabled: false,
-    },
+    reasoning: [
+      "Seizure records confirm device ownership.",
+      "Mobile extraction links communications and access.",
+      "Laptop artefacts show planning and execution support.",
+      "USB indicates storage of proceeds or data.",
+    ],
+    limitations: [
+      "Device evidence alone does not prove all offence stages.",
+      "Some artefacts are partial or recovered fragments.",
+      "Usage attribution depends on wider context.",
+    ],
+    communicationThreat: { enabled: false },
     trace: [
       "Query classified as device_recovery",
-      "Seizure and examination artefacts merged",
-      "Per-device evidential roles extracted",
-      "Device recovery response composed",
+      "Artefacts merged",
+      "Response generated",
     ],
     terminal: [
       "[INTENT] device_recovery",
-      "[MATCH] Arrest Search Inventory scored 0.95",
-      "[MATCH] Device Extraction - Samsung S21 scored 0.92",
-      "[MATCH] Laptop Examination - HP ProBook scored 0.89",
       "[OUTPUT] Device summary returned",
     ],
   },
+
   intent: {
     mode: "analysis",
     answer:
-      "The likely criminal intent in CASE-000912 is deliberate financial gain through controlled account compromise and repeated fraudulent transfers. The artefact set suggests planning, testing, concealment, and movement discipline, which is more consistent with coordinated fraud than impulsive misuse.",
+      "The likely intent is deliberate financial gain through structured account compromise and repeated transfers, supported by planning and coordination indicators.",
     assessmentConfidence: {
       level: "High",
       rationale:
-        "Planning records, communication artefacts, and remote-access indicators align closely with the allegation and support a deliberate intent assessment.",
+        "Planning and communications align strongly with intent indicators.",
       score: 90,
     },
-    
     intent: "Intent Assessment",
     relevance: [
       { artefactId: "ART-017", score: 93 },
@@ -408,77 +592,96 @@ const RESPONSE_LIBRARY = {
       { artefactId: "ART-010", score: 84 },
       { artefactId: "ART-015", score: 78 },
     ],
+    reasoning: [
+      "Planning documents indicate deliberate preparation.",
+      "Communications support coordinated intent.",
+      "VPN activity supports concealment behaviour.",
+      "Financial patterns align with profit-driven motive.",
+    ],
+    limitations: [
+      "Intent is inferred rather than explicitly stated.",
+      "Alternative roles cannot be fully excluded.",
+      "Communications require contextual interpretation.",
+    ],
     communicationThreat: {
       enabled: true,
       score: 84,
-      rationale:
-        "Communication-derived material supports coordinated intent and controlled execution planning.",
+      rationale: "Communications reinforce coordinated intent.",
       artefactIds: ["ART-008", "ART-015"],
     },
     trace: [
       "Query classified as intent_assessment",
-      "Planning and communication artefacts prioritised",
       "Behavioural indicators aggregated",
-      "Intent judgement output within constrained scope",
+      "Response generated",
     ],
     terminal: [
       "[INTENT] intent_assessment",
-      "[MATCH] Account Reconnaissance Worksheet scored 0.93",
-      "[MATCH] Communications Log Extract scored 0.89",
-      "[MATCH] VPN Session History scored 0.84",
       "[OUTPUT] Intent assessment compiled",
     ],
   },
+
   support: {
     mode: "analysis",
     answer:
-      "The currently loaded artefact set provides strong support for the allegation. The most persuasive features are repeated transaction structure, seized-device findings, communication-linked coordination, and corroborative movement evidence. The case support view is strong because the artefacts do not rely on one isolated point: they reinforce one another across planning, access, execution, and aftermath.",
+      "The evidential position strongly supports the allegation. Multiple independent artefact classes reinforce one another across planning, execution, coordination, and movement.",
     assessmentConfidence: {
       level: "High",
       rationale:
-        "The combined artefact set aligns closely with the allegation and provides strong multi-source support.",
-      score: 93,
+        "Cross-domain corroboration provides strong evidential alignment.",
+      score: 95,
     },
-    
-    intent: "Evidential Sufficiency",
+    intent: "Verdict Assessment",
+    verdict: {
+      likelihood: "High",
+      probability: 87,
+      statement:
+        "Based on the available artefacts, there is a high likelihood of involvement. This is an evidential assessment, not a legal determination.",
+    },
     relevance: [
-      { artefactId: "ART-002", score: 92 },
-      { artefactId: "ART-003", score: 90 },
-      { artefactId: "ART-008", score: 87 },
-      { artefactId: "ART-012", score: 84 },
+      { artefactId: "ART-002", score: 94 },
+      { artefactId: "ART-003", score: 92 },
+      { artefactId: "ART-008", score: 90 },
+      { artefactId: "ART-007", score: 86 },
+      { artefactId: "ART-017", score: 83 },
+    ],
+    reasoning: [
+      "Financial records demonstrate structured execution.",
+      "Device evidence links suspect to activity.",
+      "Communications indicate coordination.",
+      "Location data supports presence.",
+    ],
+    limitations: [
+      "This is not a legal verdict.",
+      "Some correlations are circumstantial.",
+      "Communications are inferential rather than explicit admissions.",
     ],
     communicationThreat: {
       enabled: true,
-      score: 80,
-      rationale:
-        "Communications evidence contributes materially to support for the allegation, though it is not the sole evidential basis.",
-      artefactIds: ["ART-008"],
+      score: 82,
+      rationale: "Communications materially support coordination.",
+      artefactIds: ["ART-008", "ART-015", "ART-016"],
     },
     trace: [
-      "Query classified as evidential_sufficiency",
-      "Cross-domain artefacts compared against allegation summary",
-      "Support weighting calculated across planning, execution, and corroboration",
-      "Case support assessment generated",
+      "Query classified as verdict_assessment",
+      "Cross-domain evaluation applied",
+      "Assessment generated",
     ],
     terminal: [
-      "[INTENT] evidential_sufficiency",
-      "[MATCH] Fraud Transaction Schedule scored 0.92",
-      "[MATCH] Device Extraction - Samsung S21 scored 0.90",
-      "[MATCH] Communications Log Extract scored 0.87",
-      "[OUTPUT] Case support view generated",
+      "[INTENT] verdict_assessment",
+      "[OUTPUT] Verdict generated",
     ],
   },
+
   communications: {
     mode: "analysis",
     answer:
-      "The most important communications in CASE-000912 are the recovered log extracts, internal bank escalation email, and burst call metadata. These artefacts are valuable because they show timing, coordination language, and escalation triggers around the suspected fraud windows.",
+      "Key communications include message logs, escalation emails, and call metadata, which together demonstrate coordination, timing, and escalation triggers.",
     assessmentConfidence: {
       level: "High",
       rationale:
-        "The communication artefacts directly match the query theme and strongly support both coordination and timing analysis.",
+        "Communications directly align with coordination patterns.",
       score: 88,
     },
-    
     intent: "Communications Review",
     relevance: [
       { artefactId: "ART-008", score: 93 },
@@ -486,25 +689,31 @@ const RESPONSE_LIBRARY = {
       { artefactId: "ART-016", score: 84 },
       { artefactId: "ART-003", score: 77 },
     ],
+    reasoning: [
+      "Messages show coordinated timing language.",
+      "Call metadata supports structured communication bursts.",
+      "Email confirms institutional detection.",
+      "Communication aligns with execution phases.",
+    ],
+    limitations: [
+      "No explicit confession is present.",
+      "Language requires contextual interpretation.",
+      "Meaning is strongest when combined with other evidence.",
+    ],
     communicationThreat: {
       enabled: true,
       score: 86,
-      rationale:
-        "The communication evidence contains coordination indicators and timing features relevant to threat-oriented interpretation.",
+      rationale: "Communication patterns indicate coordination.",
       artefactIds: ["ART-008", "ART-015", "ART-016"],
     },
     trace: [
       "Query classified as communications_review",
-      "Communication artefacts isolated from broader evidence set",
-      "Threat-related indicators weighted",
-      "Communications assessment returned",
+      "Relevant artefacts isolated",
+      "Assessment generated",
     ],
     terminal: [
       "[INTENT] communications_review",
-      "[MATCH] Communications Log Extract scored 0.93",
-      "[MATCH] Bank Security Escalation Email scored 0.88",
-      "[MATCH] Call Metadata Table scored 0.84",
-      "[OUTPUT] Communications review generated",
+      "[OUTPUT] Communications review complete",
     ],
   },
 };
@@ -721,7 +930,16 @@ function getResponse(query) {
     q.includes("sufficient evidence") ||
     q.includes("does the evidence support the case") ||
     q.includes("how strong is the case") ||
-    q.includes("is there enough evidence")
+    q.includes("is there enough evidence") ||
+    q.includes("what is the verdict") ||
+    q.includes("verdict") ||
+    q.includes("is the person guilty") ||
+    q.includes("is he guilty") ||
+    q.includes("is she guilty") ||
+    q.includes("is the suspect guilty") ||
+    q.includes("is the accused guilty") ||
+    q.includes("how likely is it true") ||
+    q.includes("how likely is the allegation true")
   ) {
     return { type: "case", data: RESPONSE_LIBRARY.support };
   }
@@ -821,6 +1039,172 @@ function CaseSupportIndicator({ score }) {
         <br />
         Support
       </div>
+    </div>
+  );
+}
+
+function renderArtefactBody(artefact) {
+  if (artefact.email) {
+    return (
+      <div className="rounded-xl bg-gray-50 dark:bg-[#101010] p-3 ring-1 ring-gray-200 dark:ring-gray-800">
+        <div className="space-y-1 text-[11px] font-mono text-gray-700 dark:text-gray-300">
+          <div><strong>From:</strong> {artefact.email.from}</div>
+          <div><strong>To:</strong> {artefact.email.to}</div>
+          <div><strong>Date:</strong> {artefact.email.timestamp}</div>
+          <div><strong>Subject:</strong> {artefact.email.subject}</div>
+        </div>
+        <div className="mt-3 rounded-lg bg-white dark:bg-[#171717] p-3 text-sm text-gray-800 dark:text-gray-200 ring-1 ring-gray-200 dark:ring-gray-800">
+          {artefact.email.body}
+        </div>
+      </div>
+    );
+  }
+
+  if (artefact.messages) {
+    return (
+      <div className="space-y-2">
+        {artefact.messages.map((msg, idx) => (
+          <div
+            key={`${artefact.id}-msg-${idx}`}
+            className="rounded-xl bg-gray-50 dark:bg-[#101010] p-3 ring-1 ring-gray-200 dark:ring-gray-800"
+          >
+            <div className="text-[11px] font-mono text-gray-500 dark:text-gray-400">
+              {msg.sender} · {msg.time}
+            </div>
+            <div className="mt-1 text-sm text-gray-800 dark:text-gray-200">{msg.text}</div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (artefact.table) {
+    return (
+      <div className="overflow-hidden rounded-xl ring-1 ring-gray-200 dark:ring-gray-800">
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-left text-xs">
+            <thead className="bg-gray-100 dark:bg-[#101010] text-gray-700 dark:text-gray-300">
+              <tr>
+                {artefact.table.columns.map((col) => (
+                  <th key={col} className="px-3 py-2 font-mono uppercase tracking-wide">
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="bg-white dark:bg-[#171717] text-gray-800 dark:text-gray-200">
+              {artefact.table.rows.map((row, idx) => (
+                <tr key={`${artefact.id}-row-${idx}`} className="border-t border-gray-100 dark:border-gray-800">
+                  {row.map((cell, cellIdx) => (
+                    <td key={`${artefact.id}-cell-${idx}-${cellIdx}`} className="px-3 py-2">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
+
+  if (artefact.documentSections) {
+    return (
+      <div className="space-y-3">
+        {artefact.documentSections.map((section, idx) => (
+          <div
+            key={`${artefact.id}-section-${idx}`}
+            className="rounded-xl bg-gray-50 dark:bg-[#101010] p-3 ring-1 ring-gray-200 dark:ring-gray-800"
+          >
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+              {section.heading}
+            </div>
+            <div className="mt-1 text-sm text-gray-800 dark:text-gray-200">{section.body}</div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (artefact.extraction) {
+    return (
+      <div className="rounded-xl bg-gray-50 dark:bg-[#101010] p-3 ring-1 ring-gray-200 dark:ring-gray-800">
+        <div className="grid grid-cols-1 gap-2 text-[11px] font-mono text-gray-700 dark:text-gray-300">
+          <div><strong>Device:</strong> {artefact.extraction.device}</div>
+          <div><strong>Attribution:</strong> {artefact.extraction.attribution}</div>
+          <div><strong>Status:</strong> {artefact.extraction.status}</div>
+        </div>
+        <div className="mt-3 space-y-2">
+          {artefact.extraction.highlights.map((item, idx) => (
+            <div key={`${artefact.id}-highlight-${idx}`} className="text-sm text-gray-800 dark:text-gray-200">
+              • {item}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (artefact.media) {
+    return (
+      <div className="space-y-3">
+        <div className="flex h-36 items-center justify-center rounded-xl bg-gradient-to-br from-gray-200 to-gray-300 dark:from-[#202020] dark:to-[#111111] ring-1 ring-gray-200 dark:ring-gray-800">
+          <div className="text-center">
+            <div className="text-xs font-mono uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
+              CCTV Frame Placeholder
+            </div>
+            <div className="mt-2 text-sm text-gray-700 dark:text-gray-300">
+              {artefact.media.location}
+            </div>
+          </div>
+        </div>
+        <div className="rounded-xl bg-gray-50 dark:bg-[#101010] p-3 ring-1 ring-gray-200 dark:ring-gray-800">
+          <div className="text-[11px] font-mono text-gray-500 dark:text-gray-400">
+            {artefact.media.timestamp}
+          </div>
+          <div className="mt-1 text-sm text-gray-800 dark:text-gray-200">
+            {artefact.media.frameNote}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (artefact.timeline) {
+    return (
+      <div className="space-y-2">
+        {artefact.timeline.map((item, idx) => (
+          <div key={`${artefact.id}-timeline-${idx}`} className="flex items-start gap-3">
+            <div className="mt-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#16a085]/10 text-[10px] font-mono text-[#16a085]">
+              {idx + 1}
+            </div>
+            <div className="rounded-xl bg-gray-50 dark:bg-[#101010] p-3 text-sm text-gray-800 dark:text-gray-200 ring-1 ring-gray-200 dark:ring-gray-800 flex-1">
+              {item}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (artefact.inventory) {
+    return (
+      <div className="rounded-xl bg-gray-50 dark:bg-[#101010] p-3 ring-1 ring-gray-200 dark:ring-gray-800">
+        <div className="space-y-2">
+          {artefact.inventory.map((item, idx) => (
+            <div key={`${artefact.id}-inventory-${idx}`} className="text-sm text-gray-800 dark:text-gray-200">
+              • {item}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl bg-gray-50 dark:bg-[#101010] p-3 text-sm text-gray-800 dark:text-gray-200 ring-1 ring-gray-200 dark:ring-gray-800">
+      No structured preview available for this artefact.
     </div>
   );
 }
@@ -1014,13 +1398,13 @@ function AssistantCaseMessage({ data, expanded, onToggle, onArtefactClick }) {
           </button>
 
           {expanded && (
-            <div className="mt-3 rounded-xl bg-[#0d1117] px-3 py-3 text-green-400 ring-1 ring-[#1e2732]">
-              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-green-300">
+            <div className="mt-3 rounded-xl bg-gray-50 dark:bg-[#101010] px-3 py-3 text-gray-800 dark:text-gray-200 ring-1 ring-gray-200 dark:ring-gray-800">
+              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#16a085]">
                 Assessment Trace
               </div>
 
               <div className="mt-3">
-                <div className="text-[11px] font-mono text-green-300">Artefact Relevance</div>
+                <div className="text-[11px] font-mono text-gray-500 dark:text-gray-400">Artefact Relevance</div>
                 <div className="mt-2 space-y-2">
                   {data.relevance.map((item) => {
                     const artefact = ARTEFACTS[item.artefactId];
@@ -1043,8 +1427,8 @@ function AssistantCaseMessage({ data, expanded, onToggle, onArtefactClick }) {
               </div>
 
               <div className="mt-4">
-                <div className="text-[11px] font-mono text-green-300">Processing Steps</div>
-                <ul className="mt-2 space-y-1.5 text-[11px] font-mono text-green-400">
+               <div className="text-[11px] font-mono text-gray-500 dark:text-gray-400">Processing Steps</div>
+               <ul className="mt-2 space-y-1.5 text-[11px] font-mono text-gray-700 dark:text-gray-300">
                   {data.trace.map((step) => (
                     <li key={step}>[{">"}] {step}</li>
                   ))}
@@ -1053,13 +1437,13 @@ function AssistantCaseMessage({ data, expanded, onToggle, onArtefactClick }) {
 
               <AnalysisTimeline steps={data.process} />
               
-              <div className="mt-4 rounded-lg bg-white/5 px-3 py-2 text-[11px] font-mono text-green-300">
+              <div className="mt-4 rounded-lg bg-white dark:bg-[#171717] px-3 py-2 text-[11px] font-mono text-gray-700 dark:text-gray-300 ring-1 ring-gray-200 dark:ring-gray-800">
                 <div className="uppercase tracking-wide mb-1">Confidence Rationale</div>
                 <div>{data.assessmentConfidence.rationale}</div>
               </div>
 
               {data.communicationThreat?.enabled && (
-                <div className="mt-3 rounded-lg bg-white/5 px-3 py-2 text-[11px] font-mono text-green-300">
+                <div className="mt-4 rounded-lg bg-white dark:bg-[#171717] px-3 py-2 text-[11px] font-mono text-gray-700 dark:text-gray-300 ring-1 ring-gray-200 dark:ring-gray-800">
                   <div className="uppercase tracking-wide mb-1">Communication Threat Note</div>
                   <div>{data.communicationThreat.rationale}</div>
                 </div>
@@ -1239,7 +1623,7 @@ export default function MachineInvestigator() {
     if (!trimmed) return;
 
     const result = getResponse(trimmed);
-    const steps = buildAnalysisSteps(result, trimmed);
+    const steps = buildAnalysisSteps(result);
 
     setIsAnalysing(true);
     await runAnalysisAnimation(steps, setAnalysisSteps, setActiveStepIndex);
