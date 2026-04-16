@@ -6,8 +6,6 @@ const INDEXED_RECORD_COUNT = 18920;
 const KEY_ARTEFACT_COUNT = 18;
 const SYSTEM_MODE = "Constrained Demo";
 const MODEL_STATE = "Loaded";
-const BASE_CASE_SUPPORT_INDEX = 98;
-
 const SUGGESTED_QUESTIONS = [
   "Give me an incident summary",
   "Who is the primary suspect?",
@@ -995,54 +993,6 @@ function MetaPill({ label, value }) {
   );
 }
 
-function CaseSupportIndicator({ score }) {
-  const radius = 16;
-  const stroke = 3.5;
-  const normalizedRadius = radius - stroke;
-  const circumference = normalizedRadius * 2 * Math.PI;
-  const strokeDashoffset =
-    circumference - (score / 100) * circumference;
-
-  return (
-    <div className="flex items-center gap-2">
-      <div className="relative h-10 w-10">
-        <svg height="40" width="40">
-          <circle
-            stroke="rgba(255,255,255,0.15)"
-            fill="transparent"
-            strokeWidth={stroke}
-            r={normalizedRadius}
-            cx="20"
-            cy="20"
-          />
-          <circle
-            stroke="#16a085"
-            fill="transparent"
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            strokeDasharray={`${circumference} ${circumference}`}
-            style={{ strokeDashoffset }}
-            r={normalizedRadius}
-            cx="20"
-            cy="20"
-            transform="rotate(-90 20 20)"
-          />
-        </svg>
-
-        <div className="absolute inset-0 flex items-center justify-center text-[10px] font-mono font-semibold text-[#16a085]">
-          {score}
-        </div>
-      </div>
-
-      <div className="text-[9px] font-mono uppercase text-gray-500 dark:text-gray-400 leading-tight">
-        Case
-        <br />
-        Support
-      </div>
-    </div>
-  );
-}
-
 function renderArtefactBody(artefact) {
   if (artefact.email) {
     return (
@@ -1209,69 +1159,90 @@ function renderArtefactBody(artefact) {
   );
 }
 
-function ArtefactViewer({ artefact, onClose }) {
+function ArtefactViewer({ artefact, context, onClose }) {
   if (!artefact) return null;
-
   return (
-    <div className="border-t border-gray-300 bg-white/96 px-3 py-3 backdrop-blur animate-[slideUp_.22s_ease-out] dark:border-gray-800 dark:bg-[#111111]/96">
+    <div className="absolute inset-0 z-30 items-center justify-center bg-black/30 px-3 py-3 backdrop-blur-[2px] animate-[fadeIn_.18s_ease-out]"
+      onClick={onClose}
+      >
       <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700" />
 
-      <div className="rounded-2xl bg-white p-4 ring-1 ring-gray-200 shadow-md dark:bg-[#171717] dark:ring-gray-800">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#16a085]">
-              Evidence Viewer
+      <div className="flex w-full max-w-lg max-h-[78dvh] min-h-0 flex-col overflow-hidden rounded-2xl bg-white p-4 ring-1 ring-gray-200 shadow-md dark:bg-[#171717] dark:ring-gray-800"
+      onClick={(e) => e.stopPropagation()}>
+        <div className="shrink-0">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#16a085]">
+                Evidence Viewer
+              </div>
+              <h3 className="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100">
+                {artefact.id} · {artefact.title}
+              </h3>
+              <p className="mt-1 text-[11px] font-mono text-gray-500 dark:text-gray-400">
+                {artefact.type}
+              </p>
             </div>
-            <h3 className="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100">
-              {artefact.id} · {artefact.title}
-            </h3>
-            <p className="mt-1 text-[11px] font-mono text-gray-500 dark:text-gray-400">
-              {artefact.type}
+
+            <button
+              onClick={onClose}
+              className="shrink-0 rounded-lg bg-gray-100 px-2 py-1 text-xs text-gray-700 dark:bg-[#101010] dark:text-gray-300"
+            >
+              Close
+            </button>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200 dark:bg-[#101010] dark:ring-gray-800">
+              <div className="text-[10px] font-mono uppercase text-gray-500 dark:text-gray-400">
+                Category
+              </div>
+              <div className="mt-1 text-[11px] font-mono text-gray-900 dark:text-gray-100">
+                {artefact.category}
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200 dark:bg-[#101010] dark:ring-gray-800">
+              <div className="text-[10px] font-mono uppercase text-gray-500 dark:text-gray-400">
+                Status
+              </div>
+              <div className="mt-1 text-[11px] font-mono text-gray-900 dark:text-gray-100">
+                Loaded into case index
+              </div>
+            </div>
+          </div>
+
+          {context && (
+            <div className="mt-3 rounded-xl bg-white px-3 py-2 ring-1 ring-gray-200 dark:bg-[#171717] dark:ring-gray-800">
+              <div className="text-[10px] font-mono uppercase text-gray-500 dark:text-gray-400">
+                Used In Current Assessment
+              </div>
+              <div className="mt-1 text-[11px] font-mono text-gray-900 dark:text-gray-100">
+                {context.intent} · {context.score}% relevance
+              </div>
+            </div>
+          )}
+
+          <div className="mt-3">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+              Summary
+            </div>
+            <p className="mt-1 text-sm text-gray-800 dark:text-gray-200">
+              {artefact.summary}
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg bg-gray-100 px-2 py-1 text-xs text-gray-700 dark:bg-[#101010] dark:text-gray-300"
-          >
-            Close
-          </button>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200 dark:bg-[#101010] dark:ring-gray-800">
-            <div className="text-[10px] font-mono uppercase text-gray-500 dark:text-gray-400">
-              Category
-            </div>
-            <div className="mt-1 text-[11px] font-mono text-gray-900 dark:text-gray-100">
-              {artefact.category}
-            </div>
-          </div>
-          <div className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200 dark:bg-[#101010] dark:ring-gray-800">
-            <div className="text-[10px] font-mono uppercase text-gray-500 dark:text-gray-400">
-              Status
-            </div>
-            <div className="mt-1 text-[11px] font-mono text-gray-900 dark:text-gray-100">
-              Loaded into case index
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            Summary
-          </div>
-          <p className="mt-1 text-sm text-gray-800 dark:text-gray-200">{artefact.summary}</p>
-        </div>
-
-        <div className="mt-4 max-h-[38dvh] overflow-y-auto pr-1">
+        <div className="mt-4 min-h-0 flex-1 overflow-y-auto pr-1">
           {renderArtefactBody(artefact)}
         </div>
 
-        <div className="mt-4 rounded-xl bg-[#0d1117] px-3 py-3 text-green-300 ring-1 ring-[#1e2732]">
-          <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-green-300">
+        <div className="mt-4 shrink-0 rounded-xl bg-gray-50 px-3 py-3 ring-1 ring-gray-200 dark:bg-[#101010] dark:ring-gray-800">
+          <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#16a085]">
             Forensic Relevance Note
           </div>
-          <div className="mt-2 text-[11px] font-mono">{artefact.relevanceNote}</div>
+          <div className="mt-2 text-[11px] font-mono text-gray-700 dark:text-gray-300">
+            {artefact.relevanceNote}
+          </div>
         </div>
       </div>
     </div>
@@ -1380,7 +1351,12 @@ function AssistantCaseMessage({ data, expanded, onToggle, onArtefactClick }) {
                 return (
                   <button
                     key={item.artefactId}
-                    onClick={() => onArtefactClick(artefact)}
+                    onClick={() =>
+                      onArtefactClick(artefact, {
+                        intent: data.intent,
+                        score: item.score,
+                      })
+                    }
                     className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-medium text-gray-700 ring-1 ring-gray-200 transition hover:bg-[#16a085]/10 hover:text-[#16a085] dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-700 dark:hover:bg-[#16a085]/15"
                   >
                     {artefact.id} · {artefact.title}
@@ -1580,18 +1556,25 @@ function AnalysisTimeline({ steps }) {
   );
 }
 
+function formatLogTime(date = new Date()) {
+  return date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
 export default function MachineInvestigator() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [openAnalysisIndex, setOpenAnalysisIndex] = useState(null);
   const [selectedArtefact, setSelectedArtefact] = useState(null);
-  const caseSupportIndex = BASE_CASE_SUPPORT_INDEX;
+  const [selectedArtefactContext, setSelectedArtefactContext] = useState(null);
   const [terminalLogs, setTerminalLogs] = useState([
-    `[INIT] ${CASE_ID} package mounted`,
-    `[INDEX] ${INDEXED_RECORD_COUNT} indexed records loaded`,
-    `[ARTEFACTS] ${KEY_ARTEFACT_COUNT} key artefacts surfaced`,
-    `[MODE] ${SYSTEM_MODE.toLowerCase().replace(/\s+/g, "_")} enabled`,
-    "[READY] Awaiting analyst query",
+    `[${formatLogTime()}][INIT] ${CASE_ID} package mounted`,
+    `[${formatLogTime()}][INDEX] ${INDEXED_RECORD_COUNT} indexed records loaded`,
+    `[${formatLogTime()}][ARTEFACTS] ${KEY_ARTEFACT_COUNT} key artefacts surfaced`,
+    `[${formatLogTime()}][MODE] ${SYSTEM_MODE.toLowerCase().replace(/\s+/g, "_")} enabled`,
+    `[${formatLogTime()}][READY] Awaiting analyst query`,
   ]);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [questionsOpen, setQuestionsOpen] = useState(false);
@@ -1630,7 +1613,7 @@ export default function MachineInvestigator() {
     setIsAnalysing(false);
 
     let assistantMessage;
-    let newLogs = [`[QUERY] ${trimmed}`];
+    let newLogs = [`[${formatLogTime()}][QUERY] ${trimmed}`];
 
     if (result.type === "greeting") {
       assistantMessage = {
@@ -1642,10 +1625,10 @@ export default function MachineInvestigator() {
       
       newLogs = [
         ...newLogs,
-        "[MODEL] session_context_loaded",
-        "[INTENT] greeting_detected",
-        "[OUTPUT] session_message_returned",
-      ];
+        `[${formatLogTime()}] [MODEL] session_context_loaded`,
+        `[${formatLogTime()}] [INTENT] greeting_detected`,
+        `[${formatLogTime()}] [OUTPUT] session_message_returned`,
+              ];
     } else if (result.type === "case" || result.type === "generic") {
       assistantMessage = {
         role: "assistant",
@@ -1658,10 +1641,10 @@ export default function MachineInvestigator() {
       
       newLogs = [
         ...newLogs,
-        "[MODEL] constrained_case_reasoning_engine",
-        "[RETRIEVAL] indexed_artefact_search_complete",
+        `[${formatLogTime()}][MODEL] constrained_case_reasoning_engine`,
+        `[${formatLogTime()}][RETRIEVAL] indexed_artefact_search_complete`,
         ...result.data.terminal,
-        "[CONFIDENCE] evidential_alignment_review_complete",
+        `[${formatLogTime()}][CONFIDENCE] evidential_alignment_review_complete`,
       ];
     } else {
       assistantMessage = {
@@ -1673,9 +1656,9 @@ export default function MachineInvestigator() {
       
       newLogs = [
         ...newLogs,
-        "[MODEL] constrained_case_reasoning_engine",
-        "[WARN] unsupported_or_unclear_query",
-        "[OUTPUT] admin_referral_returned",
+        `[${formatLogTime()}][MODEL] constrained_case_reasoning_engine`,
+        `[${formatLogTime()}][WARN] unsupported_or_unclear_query`,
+        `[${formatLogTime()}][OUTPUT] admin_referral_returned`,
       ];
     }
 
@@ -1710,9 +1693,17 @@ export default function MachineInvestigator() {
             transform: translateY(0);
           }
         }
+        @keyframes fadeIn {
+          0% {
+           opacity: 0; 
+          }
+          100% {
+            opacity: 1; 
+          }
+        }
       `}</style>
 
-      <div className="mx-auto flex h-[100dvh] max-w-lg flex-col overflow-hidden">
+      <div className="mx-auto flex h-[100dvh] max-w-lg flex-col overflow-hidden relative">
         <AnalysisOverlay
           visible={isAnalysing}
           steps={analysisSteps}
@@ -1739,17 +1730,15 @@ export default function MachineInvestigator() {
                   <span className="rounded-full bg-[#16a085]/10 px-2 py-1 text-[10px] font-mono uppercase tracking-wide text-[#16a085]">
                     {MODEL_STATE}
                   </span>
-                  <CaseSupportIndicator score={caseSupportIndex} />
                 </div>
               </div>
             </div>
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
-            <MetaPill label="Case ID" value={CASE_ID} />
-            <MetaPill label="Records" value={String(INDEXED_RECORD_COUNT)} />
-            <MetaPill label="Artefacts" value={String(KEY_ARTEFACT_COUNT)} />
-            <MetaPill label="Mode" value={SYSTEM_MODE} />
+            <MetaPill label="Indexed Records" value={String(INDEXED_RECORD_COUNT)} />
+            <MetaPill label="Key Artefacts" value={String(KEY_ARTEFACT_COUNT)} />
+            <MetaPill label="System Mode" value={SYSTEM_MODE} />
           </div>
         </header>
 
@@ -1781,7 +1770,10 @@ export default function MachineInvestigator() {
                   onToggle={() =>
                     setOpenAnalysisIndex(openAnalysisIndex === index ? null : index)
                   }
-                  onArtefactClick={(artefact) => setSelectedArtefact(artefact)}
+                  onArtefactClick={(artefact, context) => {
+                    setSelectedArtefact(artefact);
+                    setSelectedArtefactContext(context);
+                  }}
                 />
               );
             }
@@ -1796,13 +1788,6 @@ export default function MachineInvestigator() {
           })}
         </div>
 
-        {selectedArtefact && (
-          <ArtefactViewer
-            artefact={selectedArtefact}
-            onClose={() => setSelectedArtefact(null)}
-          />
-        )}
-
         <div className="shrink-0 border-t border-gray-300 dark:border-gray-800 bg-[#efeee8]/95 dark:bg-[#121212]/95 backdrop-blur px-3 pt-2 pb-3">
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
@@ -1810,14 +1795,14 @@ export default function MachineInvestigator() {
                 onClick={() => setTerminalOpen((v) => !v)}
                 className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#16a085]"
               >
-                {terminalOpen ? "Hide System Log" : "View System Log"}
+                {terminalOpen ? "Hide LLM Reasoning Log" : "View LLM Reasoning Log"}
               </button>
             </div>
 
             {terminalOpen && (
               <div
                 ref={terminalRef}
-                className="max-h-16 overflow-y-auto rounded-xl bg-[#0d1117] px-3 py-2 text-[10px] font-mono text-green-400 ring-1 ring-[#1e2732]"
+                className="max-h-20 overflow-y-auto rounded-xl bg-gray-50 dark:bg-[#101010] px-3 py-2 text-[10px] font-mono text-gray-700 dark:text-gray-300 ring-1 ring-gray-200 dark:ring-gray-800"
               >
                 {terminalLogs.map((log, i) => (
                   <div key={`${log}-${i}`} className="leading-4">
@@ -1848,7 +1833,7 @@ export default function MachineInvestigator() {
                     onClick={() => setQuestionsOpen((v) => !v)}
                     className="flex items-center gap-1 text-[11px] font-mono uppercase tracking-[0.12em] text-[#16a085]"
                   >
-                    <span>Examples</span>
+                    <span>Suggested Analyst Prompts</span>
                     <span className={`transition-transform ${questionsOpen ? "rotate-180" : "rotate-0"}`}>
                       ↑
                     </span>
@@ -1860,7 +1845,7 @@ export default function MachineInvestigator() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSend(input)}
-                  placeholder="Query case evidence..."
+                  placeholder="Ask about the case file..."
                   className="w-full bg-transparent px-4 pb-3 pt-1 text-sm text-black dark:text-white outline-none"
                 />
               </div>
@@ -1875,6 +1860,16 @@ export default function MachineInvestigator() {
             </div>
           </div>
         </div>
+        {selectedArtefact && (
+          <ArtefactViewer
+            artefact={selectedArtefact}
+            context={selectedArtefactContext}
+            onClose={() => {
+              setSelectedArtefact(null);
+              setSelectedArtefactContext(null);
+            }}
+          />
+        )}
       </div>
     </main>
   );
