@@ -1,5 +1,5 @@
 module.exports = {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx,mdx}"],
+  content: ["./machine-investigator.html", "./src/**/*.{js,ts,jsx,tsx,mdx}"],
   darkMode: "class",
   safelist: [
     'backdrop-blur-sm',

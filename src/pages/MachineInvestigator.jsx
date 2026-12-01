@@ -1710,6 +1710,12 @@ export default function MachineInvestigator() {
           activeStepIndex={activeStepIndex}
         />
         <header className="shrink-0 border-b border-gray-300 bg-[#efeee8]/92 px-4 pt-3 pb-3 backdrop-blur dark:border-gray-800 dark:bg-[#121212]/92">
+          <a
+            href="/#work"
+            className="mb-3 inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wide text-gray-600 hover:text-[#16a085] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a085] dark:text-gray-400"
+          >
+            <span aria-hidden="true">&larr;</span> Back to portfolio
+          </a>
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#16a085]/10 text-xs font-bold text-[#16a085]">
               MI
